@@ -7,7 +7,7 @@ Resolution order (highest priority first):
   4. Built-in defaults
 
 Usage:
-  python scripts/config_loader.py
+  ./.python/python.exe scripts/config_loader.py
 """
 from __future__ import annotations
 

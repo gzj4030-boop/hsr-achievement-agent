@@ -7,13 +7,13 @@ Works WITHOUT Administrator privileges (read-only screen capture via GDI BitBlt)
 Usage:
   # Record the 4-card ROI (default preset=cards) for 10 seconds at ~60fps,
   # export 0.2x slow-motion MP4, and optionally open frame-by-frame viewer:
-  python scripts/tools/slowmo_recorder.py --preset cards --duration 10 --delay 2 --view
+  ./.python/python.exe scripts/tools/slowmo_recorder.py --preset cards --duration 10 --delay 2 --view
 
   # Fullscreen half-res capture:
-  python scripts/tools/slowmo_recorder.py --preset full --duration 8 --scale 0.5
+  ./.python/python.exe scripts/tools/slowmo_recorder.py --preset full --duration 8 --scale 0.5
 
   # Replay an existing recording frame-by-frame (A/D or Left/Right step, Space play/pause, Q quit):
-  python scripts/tools/slowmo_recorder.py --replay cache/minigames/cards_slowmo.mp4
+  ./.python/python.exe scripts/tools/slowmo_recorder.py --replay cache/minigames/cards_slowmo.mp4
 """
 import argparse
 import os

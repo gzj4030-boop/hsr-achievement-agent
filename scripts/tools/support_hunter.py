@@ -11,7 +11,7 @@ Stops immediately when any target character name matches on screen, leaving
 that exact Support character selected and ready to click 「入队」.
 
 Usage (while the Difficulty VI Support panel is open):
-    python scripts/tools/support_hunter.py --targets 星期日,椒丘,波提欧,千冶 --max-refreshes 40
+    ./.python/python.exe scripts/tools/support_hunter.py --targets 星期日,椒丘,波提欧,千冶 --max-refreshes 40
 """
 from __future__ import annotations
 

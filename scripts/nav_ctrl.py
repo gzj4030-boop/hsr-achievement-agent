@@ -19,11 +19,11 @@ Safety guardrails (strictly matching hsr_ctrl.ps1):
   - Guaranteed key release in try/finally on any error or focus loss.
 
 Usage examples:
-  python scripts/nav_ctrl.py preflight
-  python scripts/nav_ctrl.py turn_to:90 walk_until_text:调查,5000 --observe
-  python scripts/nav_ctrl.py "walk_until_text:*|exclude:旁听,6000" --observe
-  python scripts/nav_ctrl.py turn_deg:45 sprint:2000 key:f,80 --observe
-  python scripts/nav_ctrl.py walk_until:w+shift,4000 --no-stuck-rescue
+  ./.python/python.exe scripts/nav_ctrl.py preflight
+  ./.python/python.exe scripts/nav_ctrl.py turn_to:90 walk_until_text:调查,5000 --observe
+  ./.python/python.exe scripts/nav_ctrl.py "walk_until_text:*|exclude:旁听,6000" --observe
+  ./.python/python.exe scripts/nav_ctrl.py turn_deg:45 sprint:2000 key:f,80 --observe
+  ./.python/python.exe scripts/nav_ctrl.py walk_until:w+shift,4000 --no-stuck-rescue
 """
 import argparse
 import ctypes
@@ -157,7 +157,7 @@ def load_calibration() -> tuple[float, float]:
     turn_step_px = 45.0
     if os.path.exists(CAL_PATH):
         try:
-            with open(CAL_PATH, "r", encoding="utf-8") as f:
+            with open(CAL_PATH, "r", encoding="utf-8-sig") as f:
                 cal = json.load(f)
             if cal.get("px_per_deg"):
                 px_per_deg = float(cal["px_per_deg"])
@@ -231,6 +231,60 @@ def key_hold(combo: str, hold_ms: int = 80):
         time.sleep(max(0, hold_ms) / 1000.0)
     finally:
         release_keys(vks)
+
+
+def run_key_combo(spec: str) -> dict:
+    """Execute a millisecond-accurate key/wait combo without Esc pause (ideal for 2D Fuzhi puzzles).
+
+    Supports both recipe-library syntax and jump2d_step shorthand:
+      - 'key:d+space:240' or 'd+space:240' -> key_hold('d+space', 240)
+      - 'key:f' or 'space'                 -> key_hold(..., 80)
+      - 'wait:60' or 'sleep:60'            -> time.sleep(0.06)
+      - 'down:d' / 'up:d'                  -> continuous press until 'up:d' or finally
+    """
+    ensure_can_control()
+    t0 = time.perf_counter()
+    held_vks: list[list[int]] = []
+    steps = 0
+    try:
+        for raw_tok in spec.split(","):
+            tok = raw_tok.strip()
+            if not tok:
+                continue
+            ensure_game_foreground()
+            parts = [p.strip() for p in tok.split(":")]
+            head = parts[0].lower()
+            if head in ("wait", "sleep"):
+                ms = int(parts[1]) if len(parts) > 1 and parts[1] else 100
+                time.sleep(max(0, ms) / 1000.0)
+            elif head == "down":
+                if len(parts) < 2 or not parts[1]:
+                    raise ValueError(f"Invalid combo token: {tok}")
+                vks = parse_combo(parts[1])
+                press_keys(vks)
+                held_vks.append(vks)
+            elif head == "up":
+                if len(parts) < 2 or not parts[1]:
+                    raise ValueError(f"Invalid combo token: {tok}")
+                vks = parse_combo(parts[1])
+                release_keys(vks)
+                held_vks = [h for h in held_vks if h != vks]
+            elif head == "key":
+                if len(parts) < 2 or not parts[1]:
+                    raise ValueError(f"Invalid combo token: {tok}")
+                ms = int(parts[2]) if len(parts) > 2 and parts[2] else 80
+                key_hold(parts[1], ms)
+            else:
+                ms = int(parts[1]) if len(parts) > 1 and parts[1] else 80
+                key_hold(parts[0], ms)
+            steps += 1
+    finally:
+        for vks in reversed(held_vks):
+            try:
+                release_keys(vks)
+            except Exception:
+                pass
+    return {"steps": steps, "elapsed_ms": int((time.perf_counter() - t0) * 1000)}
 
 
 def click_at(x: int, y: int, btn: str = "left", hold_ms: int = 60):
@@ -741,13 +795,13 @@ def smart_move_loop(
                             if not is_hsr_foreground():
                                 stopped_reason = f"ERR:NOT_FOREGROUND:{get_foreground_title()}"
                                 break
-                            key_hold("s", 220)
+                            # Removed key_hold("s", 220): pressing 's' in HSR flips character 180 deg backward
                             side_key = "a" if (rescue_dir_idx % 2 == 0) else "d"
                             rescue_dir_idx += 1
                             if not is_hsr_foreground():
                                 stopped_reason = f"ERR:NOT_FOREGROUND:{get_foreground_title()}"
                                 break
-                            key_hold(side_key, 520)
+                            key_hold(side_key, 380)
                             if not is_hsr_foreground():
                                 stopped_reason = f"ERR:NOT_FOREGROUND:{get_foreground_title()}"
                                 break
@@ -958,6 +1012,10 @@ def main():
                 ms = int(a[1]) if len(a) > 1 and a[1].strip() else 80
                 key_hold(k, ms)
                 events.append({"op": "key", "key": k, "ms": ms})
+
+            elif op == "combo":
+                res = run_key_combo(arg)
+                events.append({"op": "combo", **res})
 
             elif op == "skill":
                 gap = int(arg) if arg and arg.strip() else 240

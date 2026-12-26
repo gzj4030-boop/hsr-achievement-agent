@@ -5,7 +5,7 @@ Luocha slot ONLY casts Skill `e` + confirm click (0 damage, -1 SP).
 Sunday slot ONLY casts Basic Attack `q` (+1 SP, 100% of all damage).
 
 Usage:
-  python scripts/tasks/sunday_loop.py --luocha-slot 1 --sunday-slot 2 --max-s 300
+  ./.python/python.exe scripts/tasks/sunday_loop.py --luocha-slot 1 --sunday-slot 2 --max-s 300
 """
 import argparse, json, subprocess, sys, time
 

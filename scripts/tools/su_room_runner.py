@@ -19,8 +19,8 @@ Handles the repetitive 3D room loop in-process at zero LLM token cost:
      worker makes a 1-step decision via `nav_ctrl.py click_text:...`.
 
 Usage:
-    python scripts/tools/su_room_runner.py --prefer-path 欢愉,追加攻击,分裂银币 --no-stuck-rescue --max-seconds 150
-    python scripts/tools/su_room_runner.py --prefer-path 智识,罐中脑,终结技 --use-technique --max-seconds 150
+    ./.python/python.exe scripts/tools/su_room_runner.py --prefer-path 欢愉,追加攻击,分裂银币 --no-stuck-rescue --max-seconds 150
+    ./.python/python.exe scripts/tools/su_room_runner.py --prefer-path 智识,罐中脑,终结技 --use-technique --max-seconds 150
 """
 from __future__ import annotations
 

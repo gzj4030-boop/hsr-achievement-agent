@@ -13,9 +13,9 @@ for ($i = $Start; $i -lt $end; $i++) {
   if ($cell[2] -eq 1) { $args1 += @("drag:350,1100,350,350,600","sleep:600") }
   $args1 += @("click:$($cell[0]),$($cell[1])","sleep:700")
   $args1 += @("--save-observe")
-  python @args1 | Out-Null
+  .\.python\python.exe @args1 | Out-Null
   Copy-Item cache/observe/latest.jpg "cache/tea_iter_$i.jpg" -Force
-  $r = python scripts/tasks/tea_battle_once.py | ConvertFrom-Json
+  $r = .\.python\python.exe scripts\tasks/tea_battle_once.py | ConvertFrom-Json
   "idx $i cell=$($cell[0]),$($cell[1]),$($cell[2]) tea_cast=$($r.tea_cast) won=$($r.won) exited=$($r.exited) stopped=$($r.stopped) ach=$($r.ach_hits.Count)"
   if ($false) { "ACHIEVEMENT_UNLOCKED!"; break }
   if (-not ($r.won -and $r.exited)) { "STOP: abnormal"; break }

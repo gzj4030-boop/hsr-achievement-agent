@@ -6,6 +6,7 @@ scratch_*.txt
 # Personal account progress & local environment config
 progress/*
 !progress/README.md
+AI_Sync/
 scripts/calibration.json
 config.local.json
 .env
@@ -16,5 +17,8 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.python/
+.workbuddy/
+python.cmd
 .DS_Store
 Thumbs.db

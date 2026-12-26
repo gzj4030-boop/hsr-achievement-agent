@@ -6,7 +6,7 @@
 3. Storefront window-occlusion check (3 tall red/white NPCs blocking the bright yellow glass window).
 
 Usage:
-    python scripts/tasks/aha_3clones_refresh.py --max-rounds 30 --target 旁听
+    ./.python/python.exe scripts/tasks/aha_3clones_refresh.py --max-rounds 30 --target 旁听
 """
 
 from __future__ import annotations

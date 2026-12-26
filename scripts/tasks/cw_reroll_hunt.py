@@ -11,8 +11,8 @@ Safety guardrails:
   - Hard roll cap (--max-rolls) and wall-clock timeout (--timeout-s).
 
 Usage:
-  python scripts/tasks/cw_reroll_hunt.py --keywords 金筹,砂金,博弈资本 --cards 1,2 --max-rolls 30
-  python scripts/tasks/cw_reroll_hunt.py --keywords 邪愿,莲华,极乐 --cards 1,2,3 --max-rolls 25
+  ./.python/python.exe scripts/tasks/cw_reroll_hunt.py --keywords 金筹,砂金,博弈资本 --cards 1,2 --max-rolls 30
+  ./.python/python.exe scripts/tasks/cw_reroll_hunt.py --keywords 邪愿,莲华,极乐 --cards 1,2,3 --max-rolls 25
 """
 import argparse
 import json

@@ -10,14 +10,14 @@ Strategy verified across 3 Bilibili videos:
 
 Workflow:
   1. Capture small UI button templates once in-game (works without Admin):
-       python scripts/tasks/pixel_plane_helper.py --capture stage1 --rect 180,980,260,140
-       python scripts/tasks/pixel_plane_helper.py --capture start_match --rect 1800,1220,420,120
-       python scripts/tasks/pixel_plane_helper.py --capture battle_btn --rect 1980,1220,420,130
-       python scripts/tasks/pixel_plane_helper.py --capture continue_btn --rect 980,1180,600,150
+       ./.python/python.exe scripts/tasks/pixel_plane_helper.py --capture stage1 --rect 180,980,260,140
+       ./.python/python.exe scripts/tasks/pixel_plane_helper.py --capture start_match --rect 1800,1220,420,120
+       ./.python/python.exe scripts/tasks/pixel_plane_helper.py --capture battle_btn --rect 1980,1220,420,130
+       ./.python/python.exe scripts/tasks/pixel_plane_helper.py --capture continue_btn --rect 980,1180,600,150
   2. Run FSM (requires Admin + 崩坏：星穹铁道 foreground):
-       python scripts/tasks/pixel_plane_helper.py --run --planes 6,5,4,3,2,1
+       ./.python/python.exe scripts/tasks/pixel_plane_helper.py --run --planes 6,5,4,3,2,1
   3. Dry-run state inspector (no clicks, safe anytime):
-       python scripts/tasks/pixel_plane_helper.py --inspect
+       ./.python/python.exe scripts/tasks/pixel_plane_helper.py --inspect
 """
 import argparse
 import ctypes

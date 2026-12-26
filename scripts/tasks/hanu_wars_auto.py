@@ -22,11 +22,11 @@ Physics & Geometry (2560x1440):
 
 Usage:
   # Play the currently selected stage (or already-started stage):
-  python scripts/tasks/hanu_wars_auto.py --play-current --max-attempts 3
+  ./.python/python.exe scripts/tasks/hanu_wars_auto.py --play-current --max-attempts 3
 
   # Play specific stages (e.g. Stage 1 test, or full 1-15 sweep) from 街头巷战 stage menu:
-  python scripts/tasks/hanu_wars_auto.py --stages 1 --max-attempts 3
-  python scripts/tasks/hanu_wars_auto.py --stages 1-15 --max-attempts 4
+  ./.python/python.exe scripts/tasks/hanu_wars_auto.py --stages 1 --max-attempts 3
+  ./.python/python.exe scripts/tasks/hanu_wars_auto.py --stages 1-15 --max-attempts 4
 """
 from __future__ import annotations
 

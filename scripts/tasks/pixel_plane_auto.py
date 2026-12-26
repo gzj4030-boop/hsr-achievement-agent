@@ -21,7 +21,7 @@ OBS = os.path.join(ROOT, "scripts", "observe.py")
 
 
 def nav_click(x: int, y: int, sleep_ms: int = 800):
-    args = ["python", NAV, f"click:{int(x)},{int(y)}", f"sleep:{sleep_ms}"]
+    args = [sys.executable, NAV, f"click:{int(x)},{int(y)}", f"sleep:{sleep_ms}"]
     res = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     out = res.stdout.strip()
     if res.returncode != 0 or "ERR:NOT_FOREGROUND" in out:
@@ -30,7 +30,7 @@ def nav_click(x: int, y: int, sleep_ms: int = 800):
 
 
 def nav_drag(x1: int, y1: int, x2: int, y2: int, dur_ms: int = 550, sleep_ms: int = 700):
-    args = ["python", NAV, f"drag:{int(x1)},{int(y1)},{int(x2)},{int(y2)},{int(dur_ms)}", f"sleep:{sleep_ms}"]
+    args = [sys.executable, NAV, f"drag:{int(x1)},{int(y1)},{int(x2)},{int(y2)},{int(dur_ms)}", f"sleep:{sleep_ms}"]
     res = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     out = res.stdout.strip()
     if res.returncode != 0 or "ERR:NOT_FOREGROUND" in out:
@@ -241,7 +241,7 @@ def main():
             break
         time.sleep(3.0)
 
-    subprocess.run(["python", OBS, "--save", "--json"], cwd=ROOT, capture_output=True)
+    subprocess.run([sys.executable, OBS, "--save", "--json"], cwd=ROOT, capture_output=True)
     print(json.dumps({"steps": step, "elapsed_s": round(time.time() - t0, 1), "ach_seen": ach_seen, "champion_seen": champion_seen, "logs": logs[-40:]}, ensure_ascii=False, indent=2))
 
 

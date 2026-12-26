@@ -6,12 +6,13 @@
 
 ## 一、核心引擎脚本（`scripts/`，10 个）
 
-### 1. `nav_ctrl.py`（首选：Python 零冷启动控键 + 启动器 + 防卡墙 + `F` 提示过滤）
+### 1. `nav_ctrl.py`（首选：Python 零冷启动控键 + 启动器 + 防卡墙 + `F` 提示过滤 + 2D 连招）
 - **定位**：取代高频调用 `hsr_ctrl.ps1`（消除 ~1.5 秒 PowerShell C# 编译冷启动），复用 `tools/win_capture.py` 的 GDI 高速抓屏与 `ctypes` Win32 硬件扫描码键鼠，内置前台窗口锁与管理员权限校验。
 - **核心能力**：
   - **一键拉起客户端（`launch`）**：通过 `config_loader.py` 读取 `config.local.json` 的 `game_exe_path`（或 `HSR_GAME_EXE`）直接拉起 `StarRail.exe`。
   - **默认疾跑（`w+shift`）**：`sprint:<ms>`、`walk_until`、`walk_until_text` 默认疾跑（可加 `--no-sprint` 切回步行）。
-  - **小地图光流卡墙自救**：移动中每 250 ms 检测小地图位移，卡墙自动「短退 → 交替侧移 → 恢复前进」（`--no-stuck-rescue` 可关闭）。
+  - **安全小地图光流卡墙自救**：移动中每 250 ms 检测小地图位移，卡墙仅执行「交替短侧移 → 恢复前进」（严禁按 `s` 避免星铁角色 180° 掉头翻向；窄路可加 `--no-stuck-rescue` 关闭）。
+  - **2D 毫秒连招（`combo:<序列>`）**：面向「浮脂溯源」等静态 2D 解谜（不触发 `Esc` 暂停），直接兼容配方库 `key:d+space:240,wait:60,key:d+space:360` 与 `down:d` / `up:d` 持续按键语法，异常或失焦时 `finally` 自动释放全部按键。
   - **`walk_until_text:<目标>[|exclude:<排除词>][,maxMs][,key]`**：命中 `F` 提示后短暂刹车并用 RapidOCR 识别文字；命中目标即停，命中排除词（如 `旁听`）自动继续。
   - **`turn_to:<角度>[,tol]`**：结合 `observe.py` 与本地 `calibration.json` 闭环转向目标罗盘角度（0=北, 90=东, 180=南, 270=西）。
   - **`click_text:<关键词>[|region:x1,y1,x2,y2][|exclude:排除词][|pick:best|bottom|top|left|right|first|last][|optional]`**：用本机 RapidOCR 直接定位按钮文字中心并点击（支持 `/` 多候选回退与硬红线防护，杜绝看压缩图猜坐标点偏重试）。
@@ -20,19 +21,19 @@
 - **用法示例**：
   ```powershell
   # 预检管理员权限、本地路径配置与游戏前台状态
-  python scripts/nav_ctrl.py preflight
+  .\.python\python.exe scripts\nav_ctrl.py preflight
 
   # 按 config.local.json 直接启动游戏客户端
-  python scripts/nav_ctrl.py launch
+  .\.python\python.exe scripts\nav_ctrl.py launch
 
   # 闭环转向正东 → 疾跑寻找含「调查」的 F 提示 → 末尾返回纯 JSON 观测
-  python scripts/nav_ctrl.py turn_to:90 "walk_until_text:调查,6000" --observe
+  .\.python\python.exe scripts\nav_ctrl.py turn_to:90 "walk_until_text:调查,6000" --observe
+
+  # 浮脂溯源 2D 二段跳毫秒连招（免 Esc 暂停，直接兼容配方库语法）
+  .\.python\python.exe scripts\nav_ctrl.py "combo:key:d+space:240,wait:60,key:d+space:360,wait:800" --save-observe
 
   # 疾跑遇到任意 F 提示即停，但自动忽略路边「旁听」
-  python scripts/nav_ctrl.py "walk_until_text:*|exclude:旁听,6000" --observe
-
-  # 组合动作 + 保存 45-55 KB 紧凑拼图供视觉确认
-  python scripts/nav_ctrl.py turn_deg:45 sprint:2000 --save-observe
+  .\.python\python.exe scripts\nav_ctrl.py "walk_until_text:*|exclude:旁听,6000" --observe
   ```
 
 ### 2. `observe.py` + `f_template.json`（轻量视觉感知与紧凑双视图拼图）
@@ -45,10 +46,10 @@
   - **紧凑双视图观察图** `cache/observe/latest.jpg`：默认输出 **`1046×450`, `JPEG q=60`（~45–55 KB）**，UI 模式下自动叠印 `2560×1440` 真实坐标网格；需要辨认极小文字时加 `--hq`。
 - **用法**：
   ```powershell
-  python scripts/observe.py --json
-  python scripts/observe.py --save --json
-  python scripts/observe.py --json --reset-motion
-  python scripts/observe.py --hq
+  .\.python\python.exe scripts\observe.py --json
+  .\.python\python.exe scripts\observe.py --save --json
+  .\.python\python.exe scripts\observe.py --json --reset-motion
+  .\.python\python.exe scripts\observe.py --hq
   ```
 
 ### 3. `loop_runner.py`（OCR 状态机与长循环通用运行器）
@@ -56,13 +57,14 @@
 
 ### 4. `config_loader.py`（本机配置统一加载器）
 - **定位**：按 `环境变量 (HSR_GAME_EXE / HSR_TRACKER_DIR / BILI_COOKIE_FILE)` → `config.local.json` → `config.example.json` → 默认值顺序解析本机配置，不暴露隐私路径。
-- **用法**：`python scripts/config_loader.py`（打印各本机路径是否就绪的 JSON 诊断结果）。
+- **用法**：`.\.python\python.exe scripts\config_loader.py`（打印各本机路径是否就绪的 JSON 诊断结果）。
 
-### 5. `bili-guide.mjs` + `crop-storyboard.py`（B 站 3 视频快速攻略采集）
+### 5. `bili-guide.mjs` + `crop-storyboard.py`（主视频 + 热评快速采集）
 - **依赖**：Node.js 20+（零 npm 包，原生 `fetch`）+ Python 3 + `Pillow`（无需 `ffmpeg` / `yt-dlp` / 浏览器）。
 - **功能**：WBI 双轮搜索并按 UP 主去重，四路并行拉取视频信息、置顶/高赞热评、官方 `480×270` 雪碧图（拼成带 `#序号 MM:SS` 时间戳的紧凑总图）。自动读取 `BILI_COOKIE_FILE` 或 `config.local.json` 中的 `bili_cookie_file`（也可用 `--cookie` 覆盖）额外解锁官方 AI 总结与字幕。产物写入 `cache/bili/<成就名>/`。
 - **用法**：
   ```powershell
+  node scripts/bili-guide.mjs --bvid BV19kcEz8E4r
   node scripts/bili-guide.mjs "好大的气球"
   node scripts/bili-guide.mjs "沐浴之王" --count 3 --max-frames 15
   node scripts/bili-guide.mjs --bvid BV15DyRYYECL,BV1hJyoYaE3U,BV1KvSqYEE1w
@@ -90,18 +92,20 @@
 - **用法**：
   ```powershell
   # 仅校验所有卡片及 index.json 一致性
-  python scripts/validate_guides.py
+  .\.python\python.exe scripts\validate_guides.py
 
   # 新增/修改卡片后一键校验并重建 guides/index.json 与 guides/README.md
-  python scripts/validate_guides.py --rebuild-index
+  .\.python\python.exe scripts\validate_guides.py --rebuild-index
   ```
 
 ---
 
-## 二、通用基础与跨任务助手（`scripts/tools/`，9 个）
+## 二、通用基础与跨任务助手（`scripts/tools/`，11 个）
 
 | 脚本 | 用途 |
 | --- | --- |
+| `guide_lookup.py` | **离线攻略视频以图搜帧定位器**：支持 `--from-screen`（直接通过 `win_capture` 抓前台游戏无损画面，推荐）、`--from-observe`（复用 `cache/observe/latest.jpg` 并自动剥离左侧小地图拼图栏防检索失真）、`--image`、`--map <地图名>`（自动解析 `docs/二相乐园-宝箱全收集路线清单.md` 分 P）、`--list-maps` 与 `--json`；底层检索 `D:\desk\star-video\map\search_index` 并生成后续 20 秒攻略拼图 `latest_guide.jpg` 与对应口播文案 |
+| `prep_view.py` | **截图压缩 / 1:1 局部裁图 / 双图并排对比与看图预算计数器**：默认缩宽 960（JPEG q90 + 4:4:4 保红黄小字）；支持 `--crop x,y,w,h --max-w 0` 无损级读小字、`--pair <攻略图> --labels NOW,REF` 一次看图顶两张、`--strip-minimap` 剥离 `observe.py` 拼图侧栏，以及单棒 30 张看图 / 80 张抓帧自动预警（产物与计数存 `cache/observe/`） |
 | `teleport.py` | **全图通用 OCR + 视觉校验地图传送器**：支持 `--planet`/`--map`/`--floor`/`--anchor`/`--list-anchors`/`--dry-run`；自动进 `M`/切星轨航图/滚动 OCR 选子地图/切楼层，检测实心亮白界域锚点、处理重叠图标弹窗，强制右侧面板 OCR 核验锚点名称一致后再点「传送」，并沉淀本地轻量提示缓存 `cache/teleport_cache.json` |
 | `win_capture.py` | 高速 Win32 GDI `BitBlt` DPI 感知截屏与前台窗口/管理员检测基础模块 |
 | `template_fsm.py` | 45 行级 OCR 微状态机开发参考模板（复制到 `scripts/tasks/` 即可快速定制） |

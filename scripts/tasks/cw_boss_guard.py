@@ -21,7 +21,7 @@ Safety guardrails:
   - Never clicks 领取 or abandons a run.
 
 Usage:
-  python scripts/tasks/cw_boss_guard.py --mode wait_phase2 --hp-cutoff 0.35 --max-seconds 90
+  ./.python/python.exe scripts/tasks/cw_boss_guard.py --mode wait_phase2 --hp-cutoff 0.35 --max-seconds 90
 """
 import argparse
 import json
@@ -131,7 +131,7 @@ def main():
             now = time.perf_counter()
             if now - last_ocr_t >= 1.2:
                 last_ocr_t = now
-                ocr = obs_mod._get_rapid_ocr()
+                ocr = obs_mod._get_ocr()
                 if ocr is not None:
                     small = np.array(im.resize((1280, 720)))
                     res, _ = ocr(small)

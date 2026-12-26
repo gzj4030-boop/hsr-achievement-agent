@@ -3,7 +3,7 @@
 (e.g. 又上骰了！战力党！, 美梦往事, 宇宙家装指南, 模拟宇宙事件连点).
 
 Copy this file to scripts/tasks/<name>_auto.py, customize RULES, and run:
-  python scripts/tasks/<name>_auto.py
+  ./.python/python.exe scripts/tasks/<name>_auto.py
 """
 import json
 import os

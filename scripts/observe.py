@@ -6,12 +6,12 @@ estimates minimap displacement since last live check (stuck detection),
 and outputs a compact dual-view composite image (~40-50 KB by default).
 
 Usage:
-  python scripts/observe.py --json                  # JSON-only (no image saved; fastest, zero context bloat)
-  python scripts/observe.py --json --ocr            # JSON-only + force OCR on F-prompt ROI
-  python scripts/observe.py                         # Compact 1046x450 q=60 composite (~45 KB) + JSON
-  python scripts/observe.py --save --json           # Compact composite + JSON
-  python scripts/observe.py --hq                    # High-res 1648x720 q=85 composite (when reading tiny UI)
-  python scripts/observe.py --image path.png --json # Offline test on an existing screenshot
+  ./.python/python.exe scripts/observe.py --json                  # JSON-only (no image saved; fastest, zero context bloat)
+  ./.python/python.exe scripts/observe.py --json --ocr            # JSON-only + force OCR on F-prompt ROI
+  ./.python/python.exe scripts/observe.py                         # Compact 1046x450 q=60 composite (~45 KB) + JSON
+  ./.python/python.exe scripts/observe.py --save --json           # Compact composite + JSON
+  ./.python/python.exe scripts/observe.py --hq                    # High-res 1648x720 q=85 composite (when reading tiny UI)
+  ./.python/python.exe scripts/observe.py --image path.png --json # Offline test on an existing screenshot
 """
 import argparse
 import ctypes
@@ -83,7 +83,7 @@ def _make_chevron(deg: float, size: int = 33) -> list[int]:
     ca, sa = math.cos(rad), math.sin(rad)
     rot = [(cx + x * ca - y * sa, cy + x * sa + y * ca) for (x, y) in poly]
     d.polygon(rot, fill=1)
-    return list(im.get_flattened_data())
+    return list(getattr(im, "get_flattened_data", im.getdata)())
 
 
 _CHEVRON_TEMPLATES = None
@@ -100,7 +100,7 @@ def detect_minimap_heading(im: Image.Image) -> tuple[float, float]:
     cx0, cy0 = 188.0 * w / 2560.0, 202.0 * h / 1440.0
     half = 16.5 * w / 1920.0
     crop = im.crop((cx0 - half, cy0 - half, cx0 + half, cy0 + half)).resize((33, 33), Image.BILINEAR)
-    obs = [1 if (b > 190 and g > 140 and r < 100 and (b - r) > 100) else 0 for (r, g, b) in crop.get_flattened_data()]
+    obs = [1 if (b > 190 and g > 140 and r < 100 and (b - r) > 100) else 0 for (r, g, b) in getattr(crop, "get_flattened_data", crop.getdata)()]
     obs_sum = sum(obs)
     if obs_sum < 30:
         return -1.0, 0.0
@@ -489,6 +489,33 @@ def compute_minimap_motion(im: Image.Image, heading_iou: float, reset: bool = Fa
     return shift_out, moved_px, possibly_stuck
 
 
+def draw_ui_grid(im: Image.Image, hq: bool = False) -> Image.Image:
+    """Overlay a subtle 2560x1440 coordinate ruler grid onto an RGB image."""
+    mv_w, mv_h = im.size
+    scale = max(1.0, mv_w / 800.0)
+    font_px = max(12 if hq else 10, int(round(10 * scale)))
+    box_w = int(round(31 * scale))
+    box_h = int(round(14 * scale))
+    line_w = 2 if mv_w >= 2000 else 1
+    overlay = Image.new("RGBA", (mv_w, mv_h), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    try:
+        gfont = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", font_px)
+    except Exception:
+        gfont = ImageFont.load_default()
+    for rx in range(320, 2560, 320):
+        gx = int(round(rx * mv_w / 2560.0))
+        od.line([(gx, 0), (gx, mv_h)], fill=(255, 255, 100, 75), width=line_w)
+        od.rectangle([gx + 1, 1, gx + box_w, box_h], fill=(0, 0, 0, 145))
+        od.text((gx + 2, 2), str(rx), fill=(255, 255, 120, 235), font=gfont)
+    for ry in range(240, 1440, 240):
+        gy = int(round(ry * mv_h / 1440.0))
+        od.line([(0, gy), (mv_w, gy)], fill=(255, 255, 100, 75), width=line_w)
+        od.rectangle([1, gy + 1, box_w, gy + box_h], fill=(0, 0, 0, 145))
+        od.text((2, gy + 2), str(ry), fill=(255, 255, 120, 235), font=gfont)
+    return Image.alpha_composite(im.convert("RGBA"), overlay).convert("RGB")
+
+
 def build_composite(
     im: Image.Image,
     heading_deg: float,
@@ -551,23 +578,7 @@ def build_composite(
     # Overlay a subtle 2560x1440 coordinate ruler grid when in map/menu UI (heading_iou < 0.45)
     # so clicking small map anchors / UI buttons is zero-guesswork and pixel-accurate.
     if heading_iou < 0.45:
-        overlay = Image.new("RGBA", (mv_w, mv_h), (0, 0, 0, 0))
-        od = ImageDraw.Draw(overlay)
-        try:
-            gfont = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", 12 if hq else 10)
-        except Exception:
-            gfont = ImageFont.load_default()
-        for rx in range(320, 2560, 320):
-            gx = int(round(rx * mv_w / 2560.0))
-            od.line([(gx, 0), (gx, mv_h)], fill=(255, 255, 100, 75), width=1)
-            od.rectangle([gx + 1, 1, gx + 31, 14], fill=(0, 0, 0, 145))
-            od.text((gx + 2, 2), str(rx), fill=(255, 255, 120, 235), font=gfont)
-        for ry in range(240, 1440, 240):
-            gy = int(round(ry * mv_h / 1440.0))
-            od.line([(0, gy), (mv_w, gy)], fill=(255, 255, 100, 75), width=1)
-            od.rectangle([1, gy + 1, 31, gy + 14], fill=(0, 0, 0, 145))
-            od.text((2, gy + 2), str(ry), fill=(255, 255, 120, 235), font=gfont)
-        main_view = Image.alpha_composite(main_view.convert("RGBA"), overlay).convert("RGB")
+        main_view = draw_ui_grid(main_view, hq=hq)
 
     canvas = Image.new("RGB", (mm_sz + gap + mv_w, mv_h), (22, 24, 30))
     canvas.paste(mm, (0, 0))
