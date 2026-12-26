@@ -1,16 +1,19 @@
 # 新用户首次初始化指南（SETUP）
 
-> **致 AI Agent**：当检测到当前仓库缺少 `config.local.json`、`scripts/calibration.json`，或 `progress/status.md` 不存在 / 仍包含 `<你的UID>` / `<已完成>` 等空白占位符时，**严禁直接进游戏跑图**。请严格按本文件 Step 1 → Step 5 依次完成初始化，尤其确保 **Step 3 读取到该用户的真实未完成成就列表**后，再交回 [AGENTS.md](AGENTS.md) 正式开工。
+> **致 AI Agent**：当前工程用途为**「二相乐园全收集」**（主视频 `BV19kcEz8E4r` + 本地抽帧/口播 `D:\desk\star-video\map\`）。当检测到缺少 `config.local.json`、`scripts/calibration.json` 或 `docs/二相乐园-宝箱全收集路线清单.md` 时，**严禁直接进游戏跑图**。请按本文件 Step 1 → Step 5 完成初始化；Step 3 个人成就列表同步为可选、全收集模式直接跳过，完成后交回 [AGENTS.md](AGENTS.md) 正式开工。
 
 ---
 
 ## Step 1 · 环境与权限自检
 
 1. **系统与权限**：Windows 管理员权限终端（`StarRail.exe` 默认以管理员权限运行，普通终端的模拟输入会被 UIPI 静默拦截）。
-2. **安装 Python 依赖（Python 3.10+）**：
+2. **使用工程内置 Python 3.13（`.python\python.exe`）**：
+   - 工程已在 `.python\` 目录下自带独立 Python 3.13，请勿使用系统 `python`（系统 3.15 不满足 `rapidocr-onnxruntime` 的 `<3.13` 要求，会报 `No module named 'cv2'`）。
+   - 依赖安装 / 校验：
    ```powershell
-   pip install -r requirements.txt
+   .\.python\python.exe -m pip install -r requirements.txt
    ```
+   - 全仓库命令已统一使用 `.\.python\python.exe scripts\...`（也可在工程根目录用 `.\python.cmd scripts\...` 转发），严禁直接调用系统 `python`。
 3. **确认 Node.js 20+**（用于 B 站攻略采集与米游社成就同步，零 npm 包）：
    ```powershell
    node -v
@@ -24,7 +27,7 @@
 1. **生成 `config.local.json`（已 `.gitignore`）**：
    - 自动扫描常见路径（如 `C/D/E/F:\*Star Rail*\StarRail.exe` 或米哈游启动器配置）定位本机 `StarRail.exe`；若未找到再询问用户路径。
    - 复制 [config.example.json](config.example.json) 为 `config.local.json` 并填入 `game_exe_path`（如有外部追踪器也可填 `external_tracker_dir`）。
-   - 验证：`python scripts/config_loader.py` 确认 `"game_exe_exists": true`。
+   - 验证：`.\.python\python.exe scripts\config_loader.py` 确认 `"game_exe_exists": true`。
 2. **初始化 `progress/` 模板（已 `.gitignore`，不覆盖已有文件）**：
    ```powershell
    New-Item -ItemType Directory -Path progress\sessions -Force | Out-Null
@@ -35,9 +38,9 @@
 
 ---
 
-## Step 3 · 读取用户的个人成就列表（核心必做！）
+## Step 3 · 读取用户的个人成就列表（可选，全收集模式跳过）
 
-> **目标**：拿到用户账号当前**尚未解锁的真实成就列表**并写入 `progress/status.md`，避免 AI 重复跑用户早就做过的成就。请按以下 3 种方式由高到低引导用户任选其一：
+> 仅当按个人账号未完成成就逐条清理时才需要；当前「二相乐园全收集」用途请直接跳到 Step 4。若需按个人进度推进，按以下 3 种方式由高到低引导用户任选其一：
 
 ### 方式 A（推荐，全量且含隐藏成就）：米游社养成计算器同步
 > **重要口径**：米游社网页默认 `show_hide=false` 会隐藏未完成的隐藏成就，必须显式带 **`need_all=true&show_hide=true`** 获取全量口径。
@@ -56,7 +59,7 @@
     ```powershell
     node scripts/sync_achievements.mjs --from-json progress/achievements-raw.json
     ```
-- **自动产出**：脚本会将全量数据写入 `progress/achievements.json`，并自动扫描 `guides/<官方系列目录>/<成就ID>.md`，生成按难度分级（`L1-简单 → L4-特殊受限`）排序的 **`progress/unfinished-matched.md`**（直接列出「用户未完成 × 仓库已有 3 视频攻略」的即跑清单！）。
+- **自动产出**：脚本会将全量数据写入 `progress/achievements.json`，并自动扫描 `guides/<官方系列目录>/<成就ID>.md`，生成按难度分级（`L1-简单 → L4-特殊受限`）排序的 **`progress/unfinished-matched.md`**（直接列出「用户未完成 × 仓库已有攻略」的即跑清单！）。
 
 ### 方式 B（已有第三方成就导出文件）
 - 如果用户已在用「椰羊 / 星穹工坊 / 崩铁成就追踪器」等工具，让用户提供导出的 JSON 文件路径，运行：
@@ -74,20 +77,24 @@
 
 1. **拉起游戏并进入大世界**：
    ```powershell
-   python scripts/nav_ctrl.py launch
+   .\.python\python.exe scripts\nav_ctrl.py launch
    ```
 2. **权限与前台窗口锁预检**：切回《崩坏：星穹铁道》前台探索画面后运行：
    ```powershell
-   python scripts/nav_ctrl.py preflight
+   .\.python\python.exe scripts\nav_ctrl.py preflight
    ```
    确认 `"is_admin": true` 且 `"is_game_foreground": true`。
 3. **视角灵敏度标定**（生成本地 `scripts/calibration.json`）：
    ```powershell
    .\scripts\calibrate.ps1
    ```
+   若提示「在此系统上禁止运行脚本」（默认执行策略 `Restricted`），改用一次性放行：
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\calibrate.ps1
+   ```
 4. **纯 JSON 观测冒烟测试**：
    ```powershell
-   python scripts/observe.py --json
+   .\.python\python.exe scripts\observe.py --json
    ```
    确认正确返回小地图朝向 `heading_deg` 与屏幕分辨率。
 
@@ -95,8 +102,8 @@
 
 ## Step 5 · 冷启动验收与移交开工
 
-确认以下 4 项全部打勾后，正式按 [AGENTS.md](AGENTS.md) 开始清理成就：
+确认以下 4 项全部打勾后，正式按 [AGENTS.md](AGENTS.md) 开始二相乐园全收集：
 - [ ] `config.local.json` 已就绪且 `game_exe_exists: true`
 - [ ] `scripts/calibration.json` 已完成实机标定
-- [ ] `progress/status.md` 已填入用户的**真实未完成成就队列**（无 `<你的UID>` / `<已完成>` 等空白占位符）
-- [ ] 已向用户确认本次优先清理的目标批次，并重申安全红线（0 领成就星琼、0 动后备开拓力/燃料、0 改遗器光锥）
+- [ ] `docs/二相乐园-宝箱全收集路线清单.md` 已就绪（若按个人进度清成就，则 `progress/status.md` 已填入真实未完成成就队列）
+- [ ] 已向用户确认本次优先清理的区域/分 P 批次，并重申安全红线（0 领成就星琼、0 动后备开拓力/燃料、0 改遗器光锥）

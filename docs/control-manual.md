@@ -9,14 +9,14 @@
 ## 2. 工具分工（为什么采用 `nav_ctrl.py` + `observe.py`）
 - Unity 引擎默认忽略无硬件扫描码或 0 ms 按住时长的普通虚拟输入；同时高频调用 PowerShell 会产生 ~1.5 秒 C# 编译冷启动。
 - **首选执行链**：
-  - **控键与移动**：`python scripts/nav_ctrl.py`（零冷启动 `ctypes` Win32 硬件扫描码键鼠 + 闭环转向 + 默认疾跑光流防卡墙 + RapidOCR `walk_until_text:` / `click_text:` + `launch` 直接拉起游戏）。
-  - **感知与抓屏**：`python scripts/observe.py --json`（纯 JSON 零图片开销，返回小地图朝向 `heading_deg`、光流位移 `moved_px`、`F` 提示文字 `f_text`、战斗 HUD 满大招判定与自动成就横幅抓拍）；仅在岔路口/菜单界面用 `--save --json` 生成 `~45–55 KB` 紧凑拼图（UI 模式自动叠印 `2560×1440` 坐标网格）。
+  - **控键与移动**：`.\.python\python.exe scripts\nav_ctrl.py`（零冷启动 `ctypes` Win32 硬件扫描码键鼠 + 闭环转向 + 默认疾跑光流防卡墙 + RapidOCR `walk_until_text:` / `click_text:` + `launch` 直接拉起游戏）。
+  - **感知与抓屏**：`.\.python\python.exe scripts\observe.py --json`（纯 JSON 零图片开销，返回小地图朝向 `heading_deg`、光流位移 `moved_px`、`F` 提示文字 `f_text`、战斗 HUD 满大招判定与自动成就横幅抓拍）；仅在岔路口/菜单界面用 `--save --json` 生成 `~45–55 KB` 紧凑拼图（UI 模式自动叠印 `2560×1440` 坐标网格）。
   - **跨任务通用助手与长循环**：全图自动传送 `tools/teleport.py`、3D 机巧鸟 `tools/bird_pilot.py`、2D 冻结单步 `tools/jump2d_step.py`、支援猎手 `tools/support_hunter.py`、编队选人 `tools/pick_cells.py`、模拟宇宙跑房 `tools/su_room_runner.py` 与 `loop_runner.py`（完整清单见 [scripts/README.md](../scripts/README.md)）。
   - **兜底后端**：`scripts/hsr_ctrl.ps1`（纯 PowerShell Win32 方案，仅在 Python 环境不可用时作为后备）。
 
 ## 3. 视角标定与常用动作节奏
 - **首次使用标定**：切回游戏探索画面后运行 `.\scripts\calibrate.ps1`，自动双向旋转并将精确 `px_per_deg` 写入本地 `scripts/calibration.json`（已 `.gitignore`）。
-- **闭环转向（首选）**：直接用 `python scripts/nav_ctrl.py turn_to:<角度>`（`0=北, 90=东, 180=南, 270=西`），或相对转向 `turn_deg:<相对角度>`。
+- **闭环转向（首选）**：直接用 `.\.python\python.exe scripts\nav_ctrl.py turn_to:<角度>`（`0=北, 90=东, 180=南, 270=西`），或相对转向 `turn_deg:<相对角度>`。
 - **常用按键与点击习惯**：
   - 单次交互 / 开菜单：`60~100ms`（`f`、`m`、`esc`、`space`、`1..4`、`r`）；Unity 确认/进入按钮建议 `click:x,y,left,150`。
   - 狭小空间微调：`key:w,300` ~ `key:w,500`；大世界赶路优先 `sprint:<ms>` 或 `walk_until_text:<目标>|exclude:旁听,<maxMs>`。
@@ -39,5 +39,5 @@
 | 2D `二次元JUMP` `[F]` 交互提示带 | `x=1525..1850, y=715..765` | 相比 3D 大世界（`y≈810`）整体上移 |
 
 ## 5. 前台窗口保护锁与安全预检
-- 启动实机任务前先跑 `python scripts/nav_ctrl.py preflight`，一次性核验管理员权限、游戏运行状态、本地 `game_exe_path` 配置与前台窗口。
+- 启动实机任务前先跑 `.\.python\python.exe scripts\nav_ctrl.py preflight`，一次性核验管理员权限、游戏运行状态、本地 `game_exe_path` 配置与前台窗口。
 - 每次发送键鼠前，脚本都会校验 `GetForegroundWindow()` 标题精确匹配《崩坏：星穹铁道》/ `Honkai: Star Rail`；一旦用户切走窗口，立即抛出 `ERR:NOT_FOREGROUND` 安全中止，严禁与用户抢桌面。

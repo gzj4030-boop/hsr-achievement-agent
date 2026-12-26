@@ -27,14 +27,14 @@ flowchart TD
 - **职责**：将互联网碎片攻略沉淀为「Agent 可直接照跑」的无状态结构化卡片。
 - **核心约束**：
   - 按**星铁官方成就大类分文件夹 + 一成就一 Markdown 卡片（`guides/<系列ID>-<官方系列名>/<成就ID>.md`）**组织，YAML 统一标注 `difficulty`（`L1-简单`~`L4-特殊受限`）、`verified`（实机验证状态）与 `scripts`（关联自动化脚本）。
-  - 通过 `node scripts/bili-guide.mjs "<成就名>"` 在 2–5 秒内拉取 **3 位不同 UP 主**的雪碧图关键帧与热评完成交叉验证；新增或修改卡片后运行 `python scripts/validate_guides.py --rebuild-index` 自动校验格式并同步 `guides/index.json` 与 `guides/README.md`。
+  - 以 `BV19kcEz8E4r` 及其评论区为主证据源，按需查本地全量抽帧/口播 `D:\desk\star-video\map\` 与其他视频攻略；`node scripts/bili-guide.mjs --bvid BV19kcEz8E4r` 可在 2–5 秒内生成关键帧拼图与热评；新增或修改卡片后运行 `.\.python\python.exe scripts\validate_guides.py --rebuild-index` 自动校验格式并同步 `guides/index.json` 与 `guides/README.md`。
 
 ### 3. 低延迟感知与执行控制层（`scripts/`）
 - **核心引擎**：`nav_ctrl.py` + `observe.py`（Win32 硬件扫描码键鼠、`SetProcessDPIAware()`、精确前台窗口锁、纯 JSON 感知与 `~45–55 KB` 紧凑拼图）；`hsr_ctrl.ps1` 仅作兜底。
 - **工具下沉**：将跨星/跨层传送（`tools/teleport.py`）、3D 机巧鸟（`tools/bird_pilot.py`）、2D 冻结单步（`tools/jump2d_step.py`）、支援猎手（`tools/support_hunter.py`）、模拟宇宙跑房（`tools/su_room_runner.py`）与专项小游戏/战斗循环（`tasks/*`）全部下沉为本地高速脚本，详见 [scripts/README.md](../scripts/README.md)。
 - **主控 / 子 Agent 分层**：主 Agent 只做排期、文档与验收；短生命周期轻量执行子 Agent（`Model: "flash"`，遵循 [subagent-executor-spec.md](subagent-executor-spec.md)）负责单成就实机执行，结束后仅回传简洁文字战报并释放截图上下文。
 
-### 4. 个人进度与交接层（`progress/` + `docs/lessons-learned.md`）
+### 4. 个人进度与交接层（`progress/` gitignored + 公开经验库 `docs/lessons-learned.md`）
 - `progress/` 全部 `.gitignore`，本地记录每次会话战果、停点、每日打卡与复盘；
 - 通用工程踩坑沉淀至公开的 [lessons-learned.md](lessons-learned.md)，攻略纠偏与实机转正回写至 `guides/`。
 
@@ -55,7 +55,7 @@ flowchart LR
 
 | 阶段 / 建设项 | 状态 | 解决的核心痛点 |
 | --- | :---: | --- |
-| `bili-guide.mjs` + `crop-storyboard.py` | ✅ 已落地 | 3 视频交叉核对从近 2 小时压缩到 **2–5 秒**，零浏览器开销 |
+| `bili-guide.mjs` + `crop-storyboard.py` | ✅ 已落地 | 主视频 + 评论区核对从近 2 小时压缩到 **2–5 秒**，零浏览器开销 |
 | 阶段 1：主控 / `flash` 子 Agent 分层 + 弹性收尾缓冲 | ✅ 已落地 | 隔离实时跑图截图上下文，防止主对话膨胀与差 1 步冷启动交棒税 |
 | 阶段 2：`nav_ctrl.py` + `observe.py` + `tools/*` + `tasks/*` | ✅ 已落地 | `<20ms` 零冷启动控键、光流防卡墙、OCR 过滤与点击、战斗 HUD 零延迟感知、2D 冻结单步、全图自动传送 |
 | `validate_guides.py` + `sync_achievements.mjs` + SRE 准则 | ✅ 已落地 | 132 张单成就卡片自动校验、难度优先匹配、2-Strike 硬熔断与失败诊断快照 |
