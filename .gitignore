@@ -6,7 +6,7 @@ scratch_*.txt
 # Personal account progress & local environment config
 progress/*
 !progress/README.md
-AI_Sync/
+AI_Sync
 scripts/calibration.json
 config.local.json
 .env
