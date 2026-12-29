@@ -1,10 +1,10 @@
-# HSR Achievement Agent（星穹铁道成就自动查漏与执行工具箱）
+# HSR Achievement Agent（星穹铁道二相乐园全收集工具箱）
 
-面向 AI Agent 的《崩坏：星穹铁道》成就查漏补缺、攻略核对与 Windows 实机自动执行框架（当前用途：二相乐园全收集）。
+面向 AI Agent 的《崩坏：星穹铁道》**二相乐园全收集**（宝箱 / 战狸品 / 浮脂溯源 / 二次元 JUMP 管道关）、攻略核对与 Windows 实机自动执行框架（兼含原成就查漏能力）。
 
 - **四层解耦架构**：将「个人成就账本（本地忽略）」「公共单成就攻略卡片库」「低延迟视觉感知与 Win32 控键引擎」「主控 / 短生命周期子 Agent 执行协议」彻底分层。
 - **低上下文 / 低延迟操控**：以纯 JSON 状态观测（小地图朝向、光流位移、RapidOCR `F` 提示、战斗 HUD 满能量判定、成就弹窗自动抓拍）取代高频高清截图，将单步响应压缩至毫秒级。
-- **参考与致谢**：借鉴 [star-rail-collect-kit](https://github.com/adlsdztony/star-rail-collect-kit) 的文档约定与账本分离思想，以及 [hsr-currency-wars-agent](https://github.com/64673a/hsr-currency-wars-agent) 的 AI 视觉游玩星铁工具化思路。
+- **基于与致谢**：本项目在 [RobertLou/hsr-achievement-agent](https://github.com/RobertLou/hsr-achievement-agent) 基础上修改，感谢原作者开源；同时沿用其致谢——借鉴 [star-rail-collect-kit](https://github.com/adlsdztony/star-rail-collect-kit) 的文档约定与账本分离思想，以及 [hsr-currency-wars-agent](https://github.com/64673a/hsr-currency-wars-agent) 的 AI 视觉游玩星铁工具化思路。
 
 > **🚀 新用户一句话上手（完整步骤见 [SETUP.md](SETUP.md)）**
 >
@@ -29,7 +29,7 @@
    - Win32 硬件扫描码键鼠 + `SetProcessDPIAware()` + 精确前台窗口锁；支持 `turn_to:` 闭环转向、疾跑光流防卡墙、`walk_until_text:` / `click_text:` 本地 RapidOCR 刹车与点击、战斗 HUD 满大招判定及成就弹窗自动抓拍。
 3. **通用助手 + 2D 冻结单步 + 专项状态机（`scripts/loop_runner.py` + `tools/` + `tasks/`）**
    - `tools/jump2d_step.py`：**实时 2D 跳跳乐转回合制**（`Esc` 解冻 → 毫秒按键 → 无遮挡抓帧叠网格 → 15ms 后重冻结），消除大模型思考延迟。
-   - 9 个跨任务通用助手（全图传送 `teleport.py`、3D 机巧鸟 `bird_pilot.py`、支援猎手 `support_hunter.py`、选人扫描 `pick_cells.py`、模拟宇宙跑房 `su_room_runner.py` 等）+ 21 个单成就/小游戏专项脚本。
+   - 11 个跨任务通用助手（攻略以图搜帧 `guide_lookup.py`、截图预处理/并排对比 `prep_view.py`、全图传送 `teleport.py`、3D 机巧鸟 `bird_pilot.py`、支援猎手 `support_hunter.py`、选人扫描 `pick_cells.py`、模拟宇宙跑房 `su_room_runner.py` 等）+ 21 个单成就/小游戏专项脚本。
 4. **单成就卡片库 + 难度分级与实机验证 + SRE 自进化闭环**
    - `guides/` 采用 **「官方大类目录 + 一成就一 Markdown 卡片 + `L1–L4` 难度分级 + `verified` 实机验证态 + 关联脚本直链」** 结构，附 `guides/index.json` 与 `scripts/validate_guides.py --rebuild-index` 自动校验和索引重建。
    - `progress/` 默认 `.gitignore` 隔离个人账号数据；`AGENTS.md` 与 `docs/sre-principles.md` 内置「2-Strike 硬熔断、可观测性诊断与自我反思闭环」。
@@ -66,14 +66,14 @@ hsr-achievement-agent/
 │   ├── 407-战意奔涌/
 │   ├── 408-瞬息欢愉/
 │   └── 409-果壳中的宇宙/
-├── scripts/                     # 感知、控键、采集、同步与专项自动化（40 个脚本）
+├── scripts/                     # 感知、控键、采集、同步与专项自动化（42 个脚本）
 │   ├── README.md                # 全量脚本清单与用法详解
 │   ├── nav_ctrl.py / observe.py / loop_runner.py / hsr_ctrl.ps1 / calibrate.ps1
 │   ├── config_loader.py / bili-guide.mjs / crop-storyboard.py / sync_achievements.mjs / validate_guides.py
-│   ├── tools/                   # 9 个底层与跨任务通用助手
+│   ├── tools/                   # 11 个底层与跨任务通用助手（含 guide_lookup.py、prep_view.py）
 │   └── tasks/                   # 21 个单成就/小游戏专项自动化脚本
 ├── templates/                   # 空白复用模板（guide-card / status / daily-plan / session-log / retrospectives）
-├── progress/                    # 个人进度与会话日志（默认 gitignore，仅提交 README.md）
+├── progress/                    # 个人进度、跳过记录（skipped.md）与会话日志（默认 gitignore，仅提交 README.md）
 └── cache/                       # 运行期截图与 B 站缓存（默认 gitignore）
 ```
 
@@ -88,18 +88,15 @@ hsr-achievement-agent/
    .\.python\python.exe -m pip install -r requirements.txt
    Copy-Item config.example.json config.local.json   # 填入本机 StarRail.exe 路径
    ```
-2. **同步你的个人未完成成就并匹配 `guides/` 卡片**（输出至本地忽略的 `progress/`）：
-   ```powershell
-   node scripts/sync_achievements.mjs --cookie path\to\mys-cookie.txt --init-status
-   # 或导入第三方工具导出的成就 JSON：
-   node scripts/sync_achievements.mjs --from-json path\to\exported.json --init-status
-   ```
+2. **准备攻略路线清单与进度文件**（不再要求个人未完成成就列表；如需同时查成就，再按需运行 `node scripts/sync_achievements.mjs`）：
+   - 主路线清单：`docs/二相乐园-宝箱全收集路线清单.md`（主视频 `BV19kcEz8E4r`）
+   - 本地进度与跳过记录：`progress/status.md`、`progress/skipped.md`（已 gitignore）
 3. **预检与标定后交给 AI 启动**：
    ```powershell
    .\python.cmd scripts/nav_ctrl.py preflight
    .\scripts\calibrate.ps1
    ```
-   日常接续直接发送：`请按 AGENTS.md 与 progress/status.md 接续今天的星铁成就清理工作。`
+   日常接续直接发送：`请按 AGENTS.md 与 progress/status.md 严格按 BV19kcEz8E4r 视频顺序接续二相乐园全收集（单关 2 小时才跳过并写入 progress/skipped.md）。`
 
 ---
 
