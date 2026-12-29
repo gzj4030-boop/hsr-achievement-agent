@@ -26,14 +26,14 @@
 
 ## 2. 实机操控铁律
 
-1. **前台锁与工具首选**：所有键鼠走 `python scripts/nav_ctrl.py`（已支持 `wait:`/`click_at:` 别名、`skill` 战技双击、`click_img:`、`scroll:<delta>,x,y`、`slow_until_text:<目标>,<ms>,press_f`、`open_achievements`）。遇 `ERR:NOT_FOREGROUND` 立即中止并汇报。
+1. **前台锁与工具首选**：所有键鼠走 `.\.python\python.exe scripts\nav_ctrl.py`（已支持 `wait:`/`click_at:` 别名、`skill` 战技双击、`click_img:`、`scroll:<delta>,x,y`、`slow_until_text:<目标>,<ms>,press_f`、`open_achievements`）。遇 `ERR:NOT_FOREGROUND` 立即中止并汇报。
 2. **大世界推对话严禁按鼠标左键**：对话结束瞬间左键会触发角色普攻位移跑偏（如飞霄冲过马路）。大世界交互与对话一律只用 `f` / `space` / 数字键 `1`–`4`（仅在明确对话界面且可见右上角 `>|` 跳过按钮时可点跳过）。
-3. **通用地图传送首选与多楼层规则**：任何同图/跨图/跨星/多楼层传送**优先直接运行 `python scripts/tools/teleport.py [--planet <星球>] [--map <子地图>] [--floor <楼层>] --anchor "<锚点名>"`**（内置星轨航图切换、右侧列表滚动 OCR、实心亮白锚点识别、重叠图标弹窗消歧与右侧面板标题 OCR 强校验，杜绝误点挑战图标与跨层半透明锚点）；仅当该脚本报错时才退回手动开 `M` 点击，且点击锚点首击未弹出右侧传送面板时须立即核查左侧楼层切换（1层/2层/3层）。
+3. **通用地图传送首选与多楼层规则**：任何同图/跨图/跨星/多楼层传送**优先直接运行 `.\.python\python.exe scripts\tools/teleport.py [--planet <星球>] [--map <子地图>] [--floor <楼层>] --anchor "<锚点名>"`**（内置星轨航图切换、右侧列表滚动 OCR、实心亮白锚点识别、重叠图标弹窗消歧与右侧面板标题 OCR 强校验，杜绝误点挑战图标与跨层半透明锚点）；仅当该脚本报错时才退回手动开 `M` 点击，且点击锚点首击未弹出右侧传送面板时须立即核查左侧楼层切换（1层/2层/3层）。
 4. **狭小堆箱房间走位**：优先用 `turn_to:<角度>` + `key:w,<ms>`（不用带防卡墙偏转的 `walk`）。
 5. **NPC 铭牌异常消失急救**：遇到同场景目标 NPC 铭牌突然消失/气泡变「不太想和你说话」，优先打开 `m` **重传当前最近锚点刷新实体状态**。
 6. **战斗控伤、零延迟感知与微状态机优先**：
    - `observe.py --json` 与 `nav_ctrl.py --observe` 在进入战斗后自动附带 `combat` JSON（`our_turn` / `active_slot` / `ult_ready` 真 100% 白色外环满亮判定 / `sp_count`），并自动抓拍 `达成成就` 横幅保存至 `cache/observe/achievements/`，杜绝 98% 能量误判与漏拍 3 秒弹窗；
-   - 遇到长回合刷大招、重复切牌/掷骰子（如《又上骰了！战力党！》）或长对话链时，**优先直接调用 `python scripts/loop_runner.py combat|dialogue` 或基于 `scripts/tools/template_fsm.py` 写 45 行微状态机在本地跑完**，不要逐回合截图来回烧步数；
+   - 遇到长回合刷大招、重复切牌/掷骰子（如《又上骰了！战力党！》）或长对话链时，**优先直接调用 `.\.python\python.exe scripts\loop_runner.py combat|dialogue` 或基于 `scripts/tools/template_fsm.py` 写 45 行微状态机在本地跑完**，不要逐回合截图来回烧步数；
    - 指向队友大招施放前**必先 `--save-observe` 肉眼核对蓝色准星/白框在目标槽位**再按 `space`；
    - 退出副本回到大世界后至少 `sleep:2000` 再调用 `open_achievements`，防加载期吞键。
 7. **极简纯文字回报**：只向主 Agent 汇报成就结果（✅/⚠️）、核验总数与分类数字、发现的纠偏线索、以及精确当前停点，不让主 Agent 读过程截图。

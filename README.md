@@ -1,6 +1,6 @@
 # HSR Achievement Agent（星穹铁道成就自动查漏与执行工具箱）
 
-面向 AI Agent 的《崩坏：星穹铁道》成就查漏补缺、攻略交叉核对与 Windows 实机自动执行框架。
+面向 AI Agent 的《崩坏：星穹铁道》成就查漏补缺、攻略核对与 Windows 实机自动执行框架（当前用途：二相乐园全收集）。
 
 - **四层解耦架构**：将「个人成就账本（本地忽略）」「公共单成就攻略卡片库」「低延迟视觉感知与 Win32 控键引擎」「主控 / 短生命周期子 Agent 执行协议」彻底分层。
 - **低上下文 / 低延迟操控**：以纯 JSON 状态观测（小地图朝向、光流位移、RapidOCR `F` 提示、战斗 HUD 满能量判定、成就弹窗自动抓拍）取代高频高清截图，将单步响应压缩至毫秒级。
@@ -10,9 +10,9 @@
 >
 > 以**管理员权限**打开任意 AI 编程工具（Antigravity / Claude Code / Cursor / Codex），直接发送：
 > ```text
-> 帮我克隆 github.com/RobertLou/hsr-achievement-agent，按 SETUP.md 自动配好环境并读取我的成就列表，带我清星铁成就。
+> 帮我克隆 github.com/RobertLou/hsr-achievement-agent，按 SETUP.md 配好环境并以二相乐园全收集为目标开工。
 > ```
-> [AGENTS.md](AGENTS.md) 与 [CLAUDE.md](CLAUDE.md) 已内置冷启动门禁：首次运行会自动引导完成依赖安装、游戏路径探测、**个人未完成成就列表同步/导入**与视角标定，不会在未知进度时盲跑。
+> [AGENTS.md](AGENTS.md) 与 [CLAUDE.md](CLAUDE.md) 已内置冷启动门禁：当前用途为**「二相乐园全收集」**（主视频 `BV19kcEz8E4r` + 本地抽帧/口播），首次运行引导完成依赖安装、游戏路径探测、路线清单准备与视角标定，不再要求个人未完成成就列表。
 
 > **⚠️ 环境前提与免责声明**
 > - **默认分辨率**：视觉模板与固定 UI 坐标主要基于 **`2560 × 1440` (16:9)** 标定（其他分辨率需按需微调或重新标定）。
@@ -23,8 +23,8 @@
 
 ## 核心特性
 
-1. **2–5 秒 B 站 3 视频交叉攻略采集（`scripts/bili-guide.mjs`）**
-   - 无需浏览器子代理、无需 `ffmpeg` / `yt-dlp`；通过 WBI 搜索 + 官方 `480×270` 雪碧图 + 前 15 条热评（含嵌套回复），2–5 秒生成 3 位独立 UP 主带时间戳的关键帧拼图。
+1. **2–5 秒 B 站主视频攻略采集（`scripts/bili-guide.mjs`）**
+   - 以 `BV19kcEz8E4r` 及其评论区为主证据源，按需查本地全量抽帧/口播 `D:\jb\all-map\ex-map\` 与其他视频攻略；无需浏览器子代理、无需 `ffmpeg` / `yt-dlp`，通过官方 `480×270` 雪碧图 + 前 15 条热评（含嵌套回复）生成带时间戳的关键帧拼图。
 2. **零冷启动 Python 实机控制与感知引擎（`scripts/nav_ctrl.py` + `scripts/observe.py`）**
    - Win32 硬件扫描码键鼠 + `SetProcessDPIAware()` + 精确前台窗口锁；支持 `turn_to:` 闭环转向、疾跑光流防卡墙、`walk_until_text:` / `click_text:` 本地 RapidOCR 刹车与点击、战斗 HUD 满大招判定及成就弹窗自动抓拍。
 3. **通用助手 + 2D 冻结单步 + 专项状态机（`scripts/loop_runner.py` + `tools/` + `tasks/`）**
@@ -44,16 +44,19 @@ hsr-achievement-agent/
 ├── SETUP.md                     # 新用户首次初始化 SOP（依赖/配置/成就同步/视角标定）
 ├── AGENTS.md                    # AI Agent 工作总约定（冷启动门禁、安全红线、自进化闭环）
 ├── CLAUDE.md                    # Claude Code 等工具入口指针
+├── .python/                     # 工程内置 Python 3.13 运行时与全部依赖（已 gitignore）
+├── python.cmd                   # 便捷入口：转发命令到 .python\python.exe
 ├── requirements.txt             # Python 依赖（numpy / opencv-python / Pillow / rapidocr-onnxruntime）
 ├── config.example.json          # 本机路径配置示例（本地复制为 config.local.json，已 gitignore）
 ├── assets/templates/            # 脚本依赖的静态视觉模板（4 个）
-├── docs/                        # 长期工程规范与经验沉淀（6 份）
+├── docs/                        # 长期工程规范与经验沉淀（7 份）
 │   ├── architecture.md          # 四层架构与三阶段跑图提速演进
-│   ├── workflow.md              # 选批 → 3 视频核对 → 实机执行 → 验收同步 SOP
+│   ├── workflow.md              # 选批 → 主视频+评论区核对 → 实机执行 → 验收同步 SOP
 │   ├── control-manual.md        # Windows 操控手册与 2560×1440 坐标速查表
 │   ├── subagent-executor-spec.md# 轻量执行子 Agent 分级预算与弹性收尾协议
 │   ├── sre-principles.md        # SRE 运行准则（消除重复劳作 / 2-Strike 熔断 / 可观测性）
-│   └── lessons-learned.md       # 按主题分组的实机踩坑与经验库
+│   ├── lessons-learned.md       # 按主题分组的实机踩坑与经验库
+│   └── 二相乐园-宝箱全收集路线清单.md # 51 分 P / 522 宝箱 / 13475 纪念币结构化底稿
 ├── guides/                      # 按官方成就大类分目录的无状态单成就卡片库（132 条卡片）
 │   ├── README.md                # 官方大类总览、难度分布、验证状态与脚本直链（自动生成）
 │   ├── index.json               # 机器可读全量索引（自动生成）
@@ -79,9 +82,9 @@ hsr-achievement-agent/
 
 > 完整交互式步骤、米游社网页导出方式与故障排查请直接阅读 **[SETUP.md](SETUP.md)**。
 
-1. **安装依赖与初始化配置**（Windows 管理员终端，Python 3.10+ & Node.js 20+）：
+1. **安装依赖与初始化配置**（Windows 管理员终端，工程内置 Python 3.13 & Node.js 20+）：
    ```powershell
-   pip install -r requirements.txt
+   .\.python\python.exe -m pip install -r requirements.txt
    Copy-Item config.example.json config.local.json   # 填入本机 StarRail.exe 路径
    ```
 2. **同步你的个人未完成成就并匹配 `guides/` 卡片**（输出至本地忽略的 `progress/`）：
@@ -92,7 +95,7 @@ hsr-achievement-agent/
    ```
 3. **预检与标定后交给 AI 启动**：
    ```powershell
-   python scripts/nav_ctrl.py preflight
+   .\python.cmd scripts/nav_ctrl.py preflight
    .\scripts\calibrate.ps1
    ```
    日常接续直接发送：`请按 AGENTS.md 与 progress/status.md 接续今天的星铁成就清理工作。`

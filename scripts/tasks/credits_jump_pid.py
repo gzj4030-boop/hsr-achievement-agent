@@ -18,7 +18,7 @@ Architecture (strictly compliant: pure GDI BitBlt screen capture + local DBNet/O
         the golden achievement banner cleanly.
 
 Usage:
-  python scripts/tasks/credits_jump_pid.py --enter-frame --duration-s 255
+  ./.python/python.exe scripts/tasks/credits_jump_pid.py --enter-frame --duration-s 255
 """
 import argparse
 import json

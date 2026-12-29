@@ -12,8 +12,8 @@ Verified 2560x1440 coordinates (2026-12-15 live test):
   - 收下造物: (1480, 1250)
 
 Usage:
-  python scripts/tasks/catcake_breed_auto.py --rounds 25 --goal 2
-  python scripts/tasks/catcake_breed_auto.py --rounds 25 --goal 2 --feed-all-mutations
+  ./.python/python.exe scripts/tasks/catcake_breed_auto.py --rounds 25 --goal 2
+  ./.python/python.exe scripts/tasks/catcake_breed_auto.py --rounds 25 --goal 2 --feed-all-mutations
 """
 import argparse
 import json

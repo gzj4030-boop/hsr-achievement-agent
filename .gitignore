@@ -16,5 +16,8 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.python/
+.workbuddy/
+python.cmd
 .DS_Store
 Thumbs.db

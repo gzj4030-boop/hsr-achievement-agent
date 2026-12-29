@@ -23,7 +23,7 @@
 | `408-瞬息欢愉/` | **4** | ✅ 2 / 🟡 2 | — | 1 / 1 / 0 / 2 |
 | `409-果壳中的宇宙/` | **29** | ✅ 6 / 🟡 23 | [_overview.md](409-果壳中的宇宙/_overview.md) | 0 / 7 / 18 / 4 |
 
-> 机器可读全量索引见 [index.json](index.json)；新增/修改卡片后请运行 `python scripts/validate_guides.py --rebuild-index` 自动校验并同步索引与本页（新卡片模板见 [templates/guide-card.md](../templates/guide-card.md)）。
+> 机器可读全量索引见 [index.json](index.json)；新增/修改卡片后请运行 `./.python/python.exe scripts/validate_guides.py --rebuild-index` 自动校验并同步索引与本页（新卡片模板见 [templates/guide-card.md](../templates/guide-card.md)）。
 
 ---
 

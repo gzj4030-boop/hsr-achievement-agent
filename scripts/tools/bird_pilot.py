@@ -15,10 +15,10 @@ Key capability:
     observation image (--save-observe) at the end of the sequence.
 
 Usage:
-  python scripts/tools/bird_pilot.py climb:1500 fly_until_f:w,4000 --save-observe
-  python scripts/tools/bird_pilot.py turn_deg:90 fly_until_f:w+space,5000 --target 回访 --save-observe
-  python scripts/tools/bird_pilot.py descend:1200 fly_until_f:w,3000 --save-observe
-  python scripts/tools/bird_pilot.py fly:w,1500 --no-brake --save-observe
+  ./.python/python.exe scripts/tools/bird_pilot.py climb:1500 fly_until_f:w,4000 --save-observe
+  ./.python/python.exe scripts/tools/bird_pilot.py turn_deg:90 fly_until_f:w+space,5000 --target 回访 --save-observe
+  ./.python/python.exe scripts/tools/bird_pilot.py descend:1200 fly_until_f:w,3000 --save-observe
+  ./.python/python.exe scripts/tools/bird_pilot.py fly:w,1500 --no-brake --save-observe
 """
 import argparse
 import json

@@ -19,9 +19,9 @@ Flow (1 command ≈ 20-35 seconds):
   5. Auto-captures any achievement banner (`十万个冷知识`!) via observe.py.
 
 Usage:
-  python scripts/tasks/tea_battle_once.py
-  python scripts/tasks/tea_battle_once.py --in-stage
-  python scripts/tasks/tea_battle_once.py --start-click 2256,1310 --max-seconds 95
+  ./.python/python.exe scripts/tasks/tea_battle_once.py
+  ./.python/python.exe scripts/tasks/tea_battle_once.py --in-stage
+  ./.python/python.exe scripts/tasks/tea_battle_once.py --start-click 2256,1310 --max-seconds 95
 """
 import argparse
 import json

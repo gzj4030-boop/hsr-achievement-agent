@@ -4,7 +4,7 @@ Clicks each character avatar cell in the left 4x3 grid and OCRs the character na
 panel on the bottom-right so an agent never misidentifies small character portraits.
 
 Usage:
-  python scripts/tools/pick_cells.py [count]
+  ./.python/python.exe scripts/tools/pick_cells.py [count]
 """
 import os
 import sys

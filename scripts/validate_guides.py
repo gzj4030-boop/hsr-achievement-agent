@@ -2,8 +2,8 @@
 """Validate guides/<series_id>-<series>/<achievement_id>.md cards and keep index/README in sync.
 
 Usage:
-    python scripts/validate_guides.py
-    python scripts/validate_guides.py --rebuild-index
+    ./.python/python.exe scripts/validate_guides.py
+    ./.python/python.exe scripts/validate_guides.py --rebuild-index
 """
 
 from __future__ import annotations
@@ -232,7 +232,7 @@ def render_guides_readme(entries: list[dict]) -> str:
     lines.extend(
         [
             "",
-            "> 机器可读全量索引见 [index.json](index.json)；新增/修改卡片后请运行 `python scripts/validate_guides.py --rebuild-index` 自动校验并同步索引与本页（新卡片模板见 [templates/guide-card.md](../templates/guide-card.md)）。",
+            "> 机器可读全量索引见 [index.json](index.json)；新增/修改卡片后请运行 `./.python/python.exe scripts/validate_guides.py --rebuild-index` 自动校验并同步索引与本页（新卡片模板见 [templates/guide-card.md](../templates/guide-card.md)）。",
             "",
             "---",
             "",
@@ -396,18 +396,18 @@ def validate_all(rebuild_index: bool = False) -> int:
         readme_path.write_text(render_guides_readme(entries), encoding="utf-8")
     else:
         if not index_path.exists():
-            errors.append("index.json 不存在，请运行 `python scripts/validate_guides.py --rebuild-index`")
+            errors.append("index.json 不存在，请运行 `./.python/python.exe scripts/validate_guides.py --rebuild-index`")
         else:
             try:
                 cur_index = json.loads(index_path.read_text(encoding="utf-8"))
                 if cur_index != entries:
-                    errors.append("guides/index.json 与当前卡片不一致，请运行 `python scripts/validate_guides.py --rebuild-index`")
+                    errors.append("guides/index.json 与当前卡片不一致，请运行 `./.python/python.exe scripts/validate_guides.py --rebuild-index`")
             except json.JSONDecodeError as exc:
                 errors.append(f"guides/index.json 解析失败: {exc}")
         if readme_path.exists():
             errors.extend(check_forbidden("README.md", readme_path.read_text(encoding="utf-8")))
         else:
-            errors.append("guides/README.md 不存在，请运行 `python scripts/validate_guides.py --rebuild-index`")
+            errors.append("guides/README.md 不存在，请运行 `./.python/python.exe scripts/validate_guides.py --rebuild-index`")
 
     diff_counts = Counter(e["difficulty"] for e in entries)
     series_counts = Counter(f"{e['series_id']}-{e['series']}" for e in entries)

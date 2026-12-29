@@ -16,13 +16,13 @@ Library usage (for ~45-line custom minigame FSMs, see scripts/tools/template_fsm
 
 CLI examples:
   # Stall & cast Slot 3 Ult 5 times, basic attack on all slots, auto-stop on achievement popup:
-  python scripts/loop_runner.py combat --ult-slots 3 --track-ult-slot 3 --ult-count-goal 5 --stop-on-ach
+  ./.python/python.exe scripts/loop_runner.py combat --ult-slots 3 --track-ult-slot 3 --ult-count-goal 5 --stop-on-ach
 
   # Per-slot policy (Slot 1/2 basic, Slot 3 skill if SP>=2, Slot 4 basic; fire Ult 1,2,3):
-  python scripts/loop_runner.py combat --slot-action "1:q,2:q,3:e_if_sp>=2,4:q" --ult-slots "1,2,3" --max-seconds 240
+  ./.python/python.exe scripts/loop_runner.py combat --slot-action "1:q,2:q,3:e_if_sp>=2,4:q" --ult-slots "1,2,3" --max-seconds 240
 
   # Safe dialogue skip until minimap returns or achievement pops:
-  python scripts/loop_runner.py dialogue --choice 1 --stop-on-ach --max-seconds 90
+  ./.python/python.exe scripts/loop_runner.py dialogue --choice 1 --stop-on-ach --max-seconds 90
 """
 import argparse
 import json

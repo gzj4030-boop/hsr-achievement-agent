@@ -20,19 +20,19 @@
 - **用法示例**：
   ```powershell
   # 预检管理员权限、本地路径配置与游戏前台状态
-  python scripts/nav_ctrl.py preflight
+  .\.python\python.exe scripts\nav_ctrl.py preflight
 
   # 按 config.local.json 直接启动游戏客户端
-  python scripts/nav_ctrl.py launch
+  .\.python\python.exe scripts\nav_ctrl.py launch
 
   # 闭环转向正东 → 疾跑寻找含「调查」的 F 提示 → 末尾返回纯 JSON 观测
-  python scripts/nav_ctrl.py turn_to:90 "walk_until_text:调查,6000" --observe
+  .\.python\python.exe scripts\nav_ctrl.py turn_to:90 "walk_until_text:调查,6000" --observe
 
   # 疾跑遇到任意 F 提示即停，但自动忽略路边「旁听」
-  python scripts/nav_ctrl.py "walk_until_text:*|exclude:旁听,6000" --observe
+  .\.python\python.exe scripts\nav_ctrl.py "walk_until_text:*|exclude:旁听,6000" --observe
 
   # 组合动作 + 保存 45-55 KB 紧凑拼图供视觉确认
-  python scripts/nav_ctrl.py turn_deg:45 sprint:2000 --save-observe
+  .\.python\python.exe scripts\nav_ctrl.py turn_deg:45 sprint:2000 --save-observe
   ```
 
 ### 2. `observe.py` + `f_template.json`（轻量视觉感知与紧凑双视图拼图）
@@ -45,10 +45,10 @@
   - **紧凑双视图观察图** `cache/observe/latest.jpg`：默认输出 **`1046×450`, `JPEG q=60`（~45–55 KB）**，UI 模式下自动叠印 `2560×1440` 真实坐标网格；需要辨认极小文字时加 `--hq`。
 - **用法**：
   ```powershell
-  python scripts/observe.py --json
-  python scripts/observe.py --save --json
-  python scripts/observe.py --json --reset-motion
-  python scripts/observe.py --hq
+  .\.python\python.exe scripts\observe.py --json
+  .\.python\python.exe scripts\observe.py --save --json
+  .\.python\python.exe scripts\observe.py --json --reset-motion
+  .\.python\python.exe scripts\observe.py --hq
   ```
 
 ### 3. `loop_runner.py`（OCR 状态机与长循环通用运行器）
@@ -56,13 +56,14 @@
 
 ### 4. `config_loader.py`（本机配置统一加载器）
 - **定位**：按 `环境变量 (HSR_GAME_EXE / HSR_TRACKER_DIR / BILI_COOKIE_FILE)` → `config.local.json` → `config.example.json` → 默认值顺序解析本机配置，不暴露隐私路径。
-- **用法**：`python scripts/config_loader.py`（打印各本机路径是否就绪的 JSON 诊断结果）。
+- **用法**：`.\.python\python.exe scripts\config_loader.py`（打印各本机路径是否就绪的 JSON 诊断结果）。
 
-### 5. `bili-guide.mjs` + `crop-storyboard.py`（B 站 3 视频快速攻略采集）
+### 5. `bili-guide.mjs` + `crop-storyboard.py`（主视频 + 热评快速采集）
 - **依赖**：Node.js 20+（零 npm 包，原生 `fetch`）+ Python 3 + `Pillow`（无需 `ffmpeg` / `yt-dlp` / 浏览器）。
 - **功能**：WBI 双轮搜索并按 UP 主去重，四路并行拉取视频信息、置顶/高赞热评、官方 `480×270` 雪碧图（拼成带 `#序号 MM:SS` 时间戳的紧凑总图）。自动读取 `BILI_COOKIE_FILE` 或 `config.local.json` 中的 `bili_cookie_file`（也可用 `--cookie` 覆盖）额外解锁官方 AI 总结与字幕。产物写入 `cache/bili/<成就名>/`。
 - **用法**：
   ```powershell
+  node scripts/bili-guide.mjs --bvid BV19kcEz8E4r
   node scripts/bili-guide.mjs "好大的气球"
   node scripts/bili-guide.mjs "沐浴之王" --count 3 --max-frames 15
   node scripts/bili-guide.mjs --bvid BV15DyRYYECL,BV1hJyoYaE3U,BV1KvSqYEE1w
@@ -90,10 +91,10 @@
 - **用法**：
   ```powershell
   # 仅校验所有卡片及 index.json 一致性
-  python scripts/validate_guides.py
+  .\.python\python.exe scripts\validate_guides.py
 
   # 新增/修改卡片后一键校验并重建 guides/index.json 与 guides/README.md
-  python scripts/validate_guides.py --rebuild-index
+  .\.python\python.exe scripts\validate_guides.py --rebuild-index
   ```
 
 ---

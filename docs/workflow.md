@@ -6,18 +6,18 @@
 1. 读取 [progress/status.md](../progress/status.md) 与 [progress/daily-plan.md](../progress/daily-plan.md)（仅启用时打卡），优先从 `progress/unfinished-matched.md` 中按 `L1-简单 → L4-特殊受限` 及同地图/同玩法就近成批（每次 3–5 条），减少跨星球传送耗时。
 2. 查 [scripts/README.md](../scripts/README.md) 与目标卡片的 `scripts:` 字段，确认可直接复用的通用助手或专项脚本。
 
-## Step 2：B 站 3 视频交叉核对（Guide Verification）
+## Step 2：主视频 + 评论区核对（Guide Verification）
 1. 检查 `guides/<系列目录>/<成就ID>.md`（或 [guides/index.json](../guides/index.json)）是否已有卡片；已有则直接复用。
-2. 对未建卡条目运行轻量采集脚本（2–5 秒，严禁浏览器子代理手刷）：
+2. 以 `BV19kcEz8E4r`（https://www.bilibili.com/video/BV19kcEz8E4r/）及其评论区为主证据源，按需查本地全量抽帧/口播 `D:\jb\all-map\ex-map\`（`manifest.jsonl` / `transcript.jsonl` / `srt/` / `search_index/`），必要时按需看其他视频攻略；严禁浏览器子代理手刷。轻量采集：
    ```powershell
-   node scripts/bili-guide.mjs "<成就名>"
+   node scripts/bili-guide.mjs --bvid BV19kcEz8E4r
    ```
-3. 并行查看 `cache/bili/<成就名>/` 下 3 张拼图与前 15 条热评，交叉确认大地图、楼层、精确锚点名、地标方向与对话分支/前置旗标。
-4. 按 [templates/guide-card.md](../templates/guide-card.md) 写入单成就卡片 `guides/<系列ID>-<官方系列名>/<成就ID>.md`，并运行 `python scripts/validate_guides.py --rebuild-index` 校验与同步索引。
+3. 查看 `cache/bili/BV19kcEz8E4r/` 下关键帧拼图与前 15 条热评，结合本地抽帧/转录确认大地图、楼层、精确锚点名、地标方向与对话分支/前置旗标。
+4. 按 [templates/guide-card.md](../templates/guide-card.md) 写入单成就卡片 `guides/<系列ID>-<官方系列名>/<成就ID>.md`，并运行 `.\.python\python.exe scripts\validate_guides.py --rebuild-index` 校验与同步索引。
 
 ## Step 3：执行前环境自检（Pre-flight Check）
-1. 游戏未运行时，用 `python scripts/nav_ctrl.py launch` 直接拉起客户端进大世界。
-2. 运行 `python scripts/nav_ctrl.py preflight` 校验管理员权限与前台窗口锁，并用 `python scripts/observe.py --json` 确认处于安全探索界面。
+1. 游戏未运行时，用 `.\.python\python.exe scripts\nav_ctrl.py launch` 直接拉起客户端进大世界。
+2. 运行 `.\.python\python.exe scripts\nav_ctrl.py preflight` 校验管理员权限与前台窗口锁，并用 `.\.python\python.exe scripts\observe.py --json` 确认处于安全探索界面。
 3. 需借支援角色时用 `scripts/tools/support_hunter.py`，编队防认错头像时用 `scripts/tools/pick_cells.py`。
 
 ## Step 4：分层实机执行与止损（Execution）
@@ -30,6 +30,6 @@
 2. 更新本地 `progress/sessions/YYYY-MM-DD.md` 与 `progress/status.md`（按需同步外部追踪器）。
 3. 执行 [AGENTS.md §6](../AGENTS.md) 反思闭环：
    - 通用技术/机制坑 → 按主题追加至 [lessons-learned.md](lessons-learned.md)；
-   - 实机通关成就 → 卡片转正 `verified: true`、回写避坑与关联脚本（`### 关联自动化脚本与用法`），再跑 `python scripts/validate_guides.py --rebuild-index`；
+   - 实机通关成就 → 卡片转正 `verified: true`、回写避坑与关联脚本（`### 关联自动化脚本与用法`），再跑 `.\.python\python.exe scripts\validate_guides.py --rebuild-index`；
    - 新增/升级脚本 → 同步登记到 [scripts/README.md](../scripts/README.md)；
    - 深度节奏复盘 → 追加至本地 `progress/retrospectives.md`。

@@ -8,7 +8,7 @@ verified: false # true 表示已实机验证通关，false 表示仅视频核对
 hidden: false # true 表示隐藏成就，false 表示公开成就
 automation: "nav" # 可选: nav | combat | script | hybrid | manual
 scripts: [] # 可选：关联脚本相对路径，如 ["scripts/tools/support_hunter.py"]
-bvids: [] # 建议至少 3 个交叉核对的 B 站 BV 号，如 ["BV1...", "BV1...", "BV1..."]
+bvids: ["BV19kcEz8E4r"] # 主证据源为 BV19kcEz8E4r 及其评论区；按需补充其他 BV
 ---
 
 # <官方成就名>（`<7位成就ID>`）
@@ -21,11 +21,10 @@ bvids: [] # 建议至少 3 个交叉核对的 B 站 BV 号，如 ["BV1...", "BV1
 
 ---
 
-- **核对状态**：🟡 已核对（3 视频交叉验证）
-- **交叉核对的 B 站视频（3 个）**：
-  1. <标题>（UP: <作者>）— https://www.bilibili.com/video/<BV1>/
-  2. <标题>（UP: <作者>）— https://www.bilibili.com/video/<BV2>/
-  3. <标题>（UP: <作者>）— https://www.bilibili.com/video/<BV3>/
+- **核对状态**：🟡 已核对（主视频 + 评论区 + 按需本地抽帧）
+- **主证据源**：https://www.bilibili.com/video/BV19kcEz8E4r/ 及评论区；按需查 `D:\jb\all-map\ex-map\` 抽帧/转录，必要时按需看其他视频攻略：
+  1. <本地抽帧/转录定位：分 P、时间戳、manifest/transcript 记录>
+  2. <按需补充的其他视频攻略（可选）>
 
 ### 精确位置与路线
 - **地图与楼层**：<星球> · <小地图> <楼层>
@@ -44,14 +43,14 @@ bvids: [] # 建议至少 3 个交叉核对的 B 站 BV 号，如 ["BV1...", "BV1
 
 > 以下脚本已参与本成就实机验证通关，可直接复用（Windows 管理员终端 + 游戏前台 `2560×1440`）。
 
-- **[scripts/tasks/<脚本名>.py](../../scripts/tasks/<脚本名>.py)**：<一句话功能说明>
+- **`scripts/tasks/<脚本名>.py`**：<一句话功能说明>（相对工程根目录；如 `../scripts/tasks/xxx.py` 从此模板目录引用）
   ```powershell
-  python scripts/tasks/<脚本名>.py --参数 ...
+  .\.python\python.exe scripts\tasks/<脚本名>.py --参数 ...
   ```
 -->
 
 <!--
 保存位置：guides/<series_id>-<官方系列名>/<成就ID>.md
-保存后请运行：python scripts/validate_guides.py --rebuild-index
+保存后请运行：.\.python\python.exe scripts\validate_guides.py --rebuild-index
 严禁写入个人 UID、昵称、本机路径、日期日志或个人完成勾选（✅ 已完成）。
 -->

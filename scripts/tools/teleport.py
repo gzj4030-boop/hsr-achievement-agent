@@ -18,22 +18,22 @@ Supports same-map, cross-submap, cross-planet, and multi-floor teleportation wit
 
 Usage examples:
   # Same submap teleport:
-  python scripts/tools/teleport.py --anchor "神的甜品店"
+  ./.python/python.exe scripts/tools/teleport.py --anchor "神的甜品店"
 
   # Switch submap on current planet and teleport:
-  python scripts/tools/teleport.py --map "点星船" --anchor "糖果动力阀"
+  ./.python/python.exe scripts/tools/teleport.py --map "点星船" --anchor "糖果动力阀"
 
   # Cross-planet + submap + anchor:
-  python scripts/tools/teleport.py --planet "匹诺康尼" --map "黄金的时刻" --anchor "钟表小子广场"
+  ./.python/python.exe scripts/tools/teleport.py --planet "匹诺康尼" --map "黄金的时刻" --anchor "钟表小子广场"
 
   # Cross-planet + specific floor:
-  python scripts/tools/teleport.py --planet "空间站" --map "禁闭舱段" --floor "2层" --anchor "药物制备间"
+  ./.python/python.exe scripts/tools/teleport.py --planet "空间站" --map "禁闭舱段" --floor "2层" --anchor "药物制备间"
 
   # Inspect/debug without clicking Teleport:
-  python scripts/tools/teleport.py --anchor "神的甜品店" --dry-run
+  ./.python/python.exe scripts/tools/teleport.py --anchor "神的甜品店" --dry-run
 
   # List visible Space Anchors on the currently opened map:
-  python scripts/tools/teleport.py --list-anchors
+  ./.python/python.exe scripts/tools/teleport.py --list-anchors
 """
 from __future__ import annotations
 

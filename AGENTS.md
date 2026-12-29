@@ -2,13 +2,15 @@
 
 本文件定义任何 AI 助手接手本工作区时必须遵守的硬性规范与文档加载策略。
 
+**Python 解释器硬约定**：本工程一律使用内置 `.python\python.exe`（Python 3.13，依赖已安装）；严禁使用系统 `python`（3.15 不满足 `rapidocr-onnxruntime<3.13`，会报 `No module named 'cv2'`）。PowerShell / CMD 中可直接用 `.\python.cmd scripts\...` 转发到该解释器。
+
 ---
 
 ## 1. 开工前加载策略（两级加载，给上下文减负）
 
 ### 每次开工必读（轻量）
-0. **新用户冷启动门禁（Gate 0 · 首次使用必走）**：先检查 `config.local.json`、`scripts/calibration.json` 与 `progress/status.md`。只要任意一项缺失，或 `progress/status.md` 仍包含 `<你的UID>` / `<已完成>` 占位符、尚未读取用户真实未完成成就列表，**严禁直接进游戏跑图**，必须先严格按 [SETUP.md](SETUP.md) 完成初始化后再开工。
-1. **[progress/status.md](progress/status.md)**：读取当前成就总数、停点与既定优先级队列（严格按看板优先级推进）。
+0. **冷启动门禁（Gate 0 · 首次使用必走）**：当前工程用途为**「二相乐园全收集」**（主视频 `BV19kcEz8E4r` + 本地抽帧/口播 `D:\jb\all-map\ex-map\`，底稿见 [docs/二相乐园-宝箱全收集路线清单.md](docs/二相乐园-宝箱全收集路线清单.md)）。先检查 `config.local.json`、`scripts/calibration.json` 与该路线清单；任意一项缺失即**严禁直接进游戏跑图**，先按 [SETUP.md](SETUP.md) 完成初始化（不再要求个人未完成成就列表）。
+1. **[docs/二相乐园-宝箱全收集路线清单.md](docs/二相乐园-宝箱全收集路线清单.md)**：按版本分 P 与区域汇总推进全收集；同时读取 [progress/status.md](progress/status.md) 的当前停点。**已收集即跳过**：每个点位先观测地图/画面，宝箱、解谜或小游戏已不在的直接跳过，不回头补跑。
 2. **[progress/daily-plan.md](progress/daily-plan.md)**：仅当顶部状态为**「启用」**时，当日首次开工优先打卡并回写日期；状态为**「暂缓」**则直接跳过。
 3. **[docs/sre-principles.md](docs/sre-principles.md)**：严守消除重复劳作、跨棒 2-Strike 硬熔断与可观测性先行准则。
 4. **查阅目标成就卡片**：优先检查 `guides/<官方系列目录>/<成就ID>.md`（或机器可读索引 [guides/index.json](guides/index.json)）；已有卡片（尤其是 `verified: true`）直接按卡片与挂载脚本执行，不重复查攻略。
@@ -23,13 +25,10 @@
 
 ---
 
-## 2. 攻略核对铁律（3 视频交叉验证）
+## 2. 攻略核对铁律（主视频 + 评论区 + 按需本地抽帧）
 
-- **先核对、再跑图**：执行任何未建卡的成就前，必须先运行轻量采集脚本（2–5 秒拉取 3 位独立 UP 主的雪碧图关键帧与前 15 条热评，**严禁派浏览器子代理手动刷视频**）：
-  ```powershell
-  node scripts/bili-guide.mjs "<成就名>"
-  ```
-- 并行 `read_file` 看完 `cache/bili/<成就名>/` 下 3 张拼图与热评，交叉确认**精确大地图与楼层、精确传送锚点、锚点后罗盘方向与地标、交互对象与分支/前置条件**无矛盾后，按 [templates/guide-card.md](templates/guide-card.md) 写入单成就卡片 `guides/<系列ID>-<官方系列名>/<成就ID>.md`（必填 YAML 含 `difficulty` 与 `verified`），并运行 `python scripts/validate_guides.py --rebuild-index` 校验后再进游戏。
+- **主证据源固定**：`BV19kcEz8E4r`（https://www.bilibili.com/video/BV19kcEz8E4r/）及其评论区；按需查本地全量抽帧与口播 `D:\jb\all-map\ex-map\`（`manifest.jsonl` / `transcript.jsonl` / `srt/` / `search_index/` / `review_gallery.html`），必要时按需看其他视频攻略补缺；严禁派浏览器子代理手动刷视频。轻量采集：`node scripts/bili-guide.mjs --bvid BV19kcEz8E4r`。
+- 看完 `cache/bili/BV19kcEz8E4r/` 关键帧拼图与热评，按需对照本地抽帧/转录，确认**精确大地图与楼层、精确传送锚点、锚点后罗盘方向与地标、交互对象与分支/前置条件**无矛盾后，按 [templates/guide-card.md](templates/guide-card.md) 写入单成就卡片 `guides/<系列ID>-<官方系列名>/<成就ID>.md`（必填 YAML 含 `difficulty` 与 `verified`），并运行 `.\.python\python.exe scripts\validate_guides.py --rebuild-index` 校验后再进游戏。
 
 ---
 
@@ -38,7 +37,7 @@
 - **主控与跑图执行严格分层**（详见 [docs/architecture.md](docs/architecture.md) 与 [docs/subagent-executor-spec.md](docs/subagent-executor-spec.md)）：
   - **主 Agent**：只负责读/写 `guides/`、`progress/`、排期、派发任务、根因复盘与验收落盘；**禁止在主对话中反复 `read_file` 读取实时跑图截图（`cache/observe/latest.jpg`）**。
   - **执行子 Agent（`Model: "flash"`，短生命周期）**：同一时刻最多仅有 **1** 个实机执行子 Agent 在线（防抢窗口）；结束后仅向主 Agent 回报简洁文字结果并释放截图上下文。
-- **JSON 优先，非必要不看图**：实机移动首选 `python scripts/nav_ctrl.py ... --observe`，单独观测用 `python scripts/observe.py --json`；仅在岔路口、大地图或选项确认时用 `--save-observe` 读取 `~45–55 KB` 紧凑图。
+- **JSON 优先，非必要不看图**：实机移动首选 `.\.python\python.exe scripts\nav_ctrl.py ... --observe`，单独观测用 `.\.python\python.exe scripts\observe.py --json`；仅在岔路口、大地图或选项确认时用 `--save-observe` 读取 `~45–55 KB` 紧凑图。
 - **长会话定期 `/compact`**：若主对话不可避免累积了超过 **20–30 张图片**（如集中核对多组 B 站拼图后），应及时 `/compact` 释放旧图上下文。
 
 ---
@@ -46,7 +45,7 @@
 ## 4. 实机操控安全护栏
 
 - **分阶段启动与前台窗口锁**：
-  - **开工启动阶段**：用户明确指令开工而游戏未运行或停在启动器时，优先运行 `python scripts/nav_ctrl.py launch` 直接拉起 `StarRail.exe` 并进大世界。
+  - **开工启动阶段**：用户明确指令开工而游戏未运行或停在启动器时，优先运行 `.\.python\python.exe scripts\nav_ctrl.py launch` 直接拉起 `StarRail.exe` 并进大世界。
   - **实机执行阶段**：所有键鼠必须通过 [scripts/nav_ctrl.py](scripts/nav_ctrl.py)（首选）或 [scripts/hsr_ctrl.ps1](scripts/hsr_ctrl.ps1)（兜底）发送；内置精确前台窗口锁，一旦用户切走窗口/接手桌面立即中止汇报，严禁抢桌面。
 - **账号资产与 0 体力安全红线（绝对禁止触碰）**：
   1. **0 领取成就星琼**：严禁点击成就奖励或「一键领取」，全部留由用户自行领取；
@@ -70,7 +69,7 @@
 - **强制触发时机**：① 触发止损/熔断或脚本出现误判/卡死后；② 每完成 1 个批次（3–5 条成就）或会话收尾前；③ 同类手工操作重复 ≥ 3 轮或高耗时低效时。
 - **固定反思 4 问与落盘去向**：
   1. **踩到了什么通用技术/机制坑？** → 按主题追加至公开的 [docs/lessons-learned.md](docs/lessons-learned.md)（不含个人 UID/昵称/绝对路径/日期）。
-  2. **攻略卡片的验证状态、路线或脚本是否需要更新？** → 凡成就经实机弹窗验收通关后，强制回写对应 `guides/<系列目录>/<成就ID>.md`：将 YAML `verified` 更新为 `true`、顶部改为 `✅ 实机验证通关`，补充实机避坑点，并将用到的脚本路径与启动命令写入 YAML `scripts` 及文末 `### 关联自动化脚本与用法` 小节，随后运行 `python scripts/validate_guides.py --rebuild-index`。
+  2. **攻略卡片的验证状态、路线或脚本是否需要更新？** → 凡成就经实机弹窗验收通关后，强制回写对应 `guides/<系列目录>/<成就ID>.md`：将 YAML `verified` 更新为 `true`、顶部改为 `✅ 实机验证通关`，补充实机避坑点，并将用到的脚本路径与启动命令写入 YAML `scripts` 及文末 `### 关联自动化脚本与用法` 小节，随后运行 `.\.python\python.exe scripts\validate_guides.py --rebuild-index`。
   3. **能否沉淀或升级自动化工具？** → 跨任务能力放入 `scripts/tools/`，单成就专项脚本放入 `scripts/tasks/`，并在改动后**强制同步登记到 [scripts/README.md](scripts/README.md)**。
   4. **本轮节奏、步数预算或策略还能怎么优化？** → 将过程复盘追加至本地忽略的 `progress/retrospectives.md`（模板见 [templates/retrospectives.md](templates/retrospectives.md)）。
 - **记忆质量双护栏**：

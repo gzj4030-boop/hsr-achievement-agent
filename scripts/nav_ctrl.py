@@ -19,11 +19,11 @@ Safety guardrails (strictly matching hsr_ctrl.ps1):
   - Guaranteed key release in try/finally on any error or focus loss.
 
 Usage examples:
-  python scripts/nav_ctrl.py preflight
-  python scripts/nav_ctrl.py turn_to:90 walk_until_text:调查,5000 --observe
-  python scripts/nav_ctrl.py "walk_until_text:*|exclude:旁听,6000" --observe
-  python scripts/nav_ctrl.py turn_deg:45 sprint:2000 key:f,80 --observe
-  python scripts/nav_ctrl.py walk_until:w+shift,4000 --no-stuck-rescue
+  ./.python/python.exe scripts/nav_ctrl.py preflight
+  ./.python/python.exe scripts/nav_ctrl.py turn_to:90 walk_until_text:调查,5000 --observe
+  ./.python/python.exe scripts/nav_ctrl.py "walk_until_text:*|exclude:旁听,6000" --observe
+  ./.python/python.exe scripts/nav_ctrl.py turn_deg:45 sprint:2000 key:f,80 --observe
+  ./.python/python.exe scripts/nav_ctrl.py walk_until:w+shift,4000 --no-stuck-rescue
 """
 import argparse
 import ctypes
@@ -157,7 +157,7 @@ def load_calibration() -> tuple[float, float]:
     turn_step_px = 45.0
     if os.path.exists(CAL_PATH):
         try:
-            with open(CAL_PATH, "r", encoding="utf-8") as f:
+            with open(CAL_PATH, "r", encoding="utf-8-sig") as f:
                 cal = json.load(f)
             if cal.get("px_per_deg"):
                 px_per_deg = float(cal["px_per_deg"])

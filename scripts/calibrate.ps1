@@ -8,15 +8,19 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+# Python emits UTF-8 JSON (Chinese foreground/title strings); Windows PowerShell 5.1 defaults to ANSI.
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+$OutputEncoding = [Console]::OutputEncoding
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$py = Join-Path (Split-Path $scriptDir -Parent) ".python\python.exe"
 $ctrl = Join-Path $scriptDir "hsr_ctrl.ps1"
 $obs = Join-Path $scriptDir "observe.py"
 $calPath = Join-Path $scriptDir "calibration.json"
 
 function Get-Obs {
-    $raw = python $obs --json
+    $raw = & $py $obs --json
     if ($LASTEXITCODE -ne 0) { throw "observe.py failed: $raw" }
-    return ($raw | ConvertFrom-Json)
+    return (($raw -join "`n") | ConvertFrom-Json)
 }
 
 function Angle-Diff([double]$a, [double]$b) {
@@ -64,5 +68,6 @@ $cal = @{
     calibrated_at = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssK")
     notes = "Live calibrated with TestDx=${TestDx}: CW=$($s1.heading_deg)->$($s2.heading_deg) (${delta1} deg), CCW=$($s2.heading_deg)->$($s3.heading_deg) (${delta2} deg), avg=${avgDelta} deg => $pxPerDeg px/deg"
 }
-$cal | ConvertTo-Json -Depth 4 | Set-Content -Path $calPath -Encoding UTF8
+# Write without UTF-8 BOM: nav_ctrl.load_calibration() reads with utf-8 and would silently ignore BOM
+[System.IO.File]::WriteAllText($calPath, ($cal | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
 Write-Output ("CALIBRATED: px_per_deg=$pxPerDeg (delta1=${delta1}deg, delta2=${delta2}deg)")

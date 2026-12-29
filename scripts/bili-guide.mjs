@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * B站星穹铁道成就攻略快速三视频对照采集脚本（零浏览器依赖，3-8秒完成）
+ * B站星穹铁道攻略轻量采集脚本（零浏览器依赖，2-5秒完成；主视频 + 评论区 + 按需补采其他视频）
  *
  * 用法：
  *   node scripts/bili-guide.mjs "好大的气球"
@@ -19,7 +19,7 @@
  *      - （可选，提供 BILI_COOKIE_FILE 或 --cookie 时自动解锁）：
  *        /x/web-interface/view/conclusion/get → B站官方 AI 总结与时间轴大纲
  *        /x/player/wbi/v2                     → CC / AI 字幕完整文稿
- *   3. 输出到 cache/bili/<成就名>/summary.md + 3 张带时间戳的关键帧拼图，供 Agent 一眼交叉核对。
+ *   3. 输出到 cache/bili/<成就名>/summary.md + 带时间戳的关键帧拼图，供 Agent 对照主证据源与评论区。
  */
 
 import crypto from 'node:crypto'
@@ -28,6 +28,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
+const PY = path.join(ROOT, '.python', 'python.exe')
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 const BASE_HEADERS = { 'User-Agent': UA, Referer: 'https://www.bilibili.com/' }
@@ -257,7 +258,7 @@ async function fetchVideoDetail(session, bvid, idx, outDir, maxFrames) {
     const outImg = path.join(outDir, `${idx}_${bvid}.jpg`)
     try {
       const cropOut = execFileSync(
-        'python',
+        PY,
         [path.join(import.meta.dirname, 'crop-storyboard.py'), metaPath, outImg, '--max-frames', String(maxFrames)],
         { encoding: 'utf8' },
       ).trim()
@@ -334,7 +335,7 @@ async function fetchVideoDetail(session, bvid, idx, outDir, maxFrames) {
 
 function renderMarkdown(query, session, results) {
   const lines = [
-    `# B 站攻略快速三视频对照：${query}`,
+    `# B 站攻略轻量采集（主视频 + 评论区）：${query}`,
     '',
     `- **采集时间**：${new Date().toISOString()}`,
     `- **登录态**：${session.isLogin ? '已登录（含 AI 总结/字幕尝试）' : '未登录游客态（简介 + 置顶/热评 + 480×270 官方关键帧拼图）'}`,

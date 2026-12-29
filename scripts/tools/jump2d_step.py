@@ -11,11 +11,11 @@ Solves the fatal problem where LLM vision/thinking latency (5-10s) causes the
 
 Usage:
   # First step (game currently unpaused):
-  python scripts/tools/jump2d_step.py --no-resume "space:70,wait:90,space:70,d:450"
+  ./.python/python.exe scripts/tools/jump2d_step.py --no-resume "space:70,wait:90,space:70,d:450"
   # Subsequent steps (game currently paused by previous step):
-  python scripts/tools/jump2d_step.py --resume "d+space:80,d:500,d+space:80,d:400"
+  ./.python/python.exe scripts/tools/jump2d_step.py --resume "d+space:80,d:500,d+space:80,d:400"
   # Just capture & pause without moving:
-  python scripts/tools/jump2d_step.py --no-resume ""
+  ./.python/python.exe scripts/tools/jump2d_step.py --no-resume ""
 """
 from __future__ import annotations
 

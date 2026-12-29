@@ -1,7 +1,7 @@
 """
 Crop Bilibili videoshot sprite sheets into a compact, timestamp-labeled contact sheet.
 Usage:
-  python crop-storyboard.py <meta.json> <output.jpg> [--max-frames 15] [--cols 3]
+  ./.python/python.exe crop-storyboard.py <meta.json> <output.jpg> [--max-frames 15] [--cols 3]
 
 meta.json format:
 {
